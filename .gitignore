@@ -1,0 +1,31 @@
+# macOS
+.DS_Store
+._*
+
+# editors
+.vscode/
+.idea/
+*.swp
+
+# local env and secrets — never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+service-account*.json
+
+# build output (active once app/ and backend/ exist)
+node_modules/
+dist/
+build/
+*.apk
+*.aab
+*.app
+.gradle/
+DerivedData/
+
+# local database and content export artifacts
+*.sqlite
+*.db
+content/.cache/
