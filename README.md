@@ -1275,6 +1275,30 @@ on a real cohort is the first test that matters.
 
 ## Documentation
 
+### Context architecture (build specification)
+
+`docs/` now carries the six documents an AI coding agent reads before any task.
+They translate this proposal into an unambiguous build contract; the proposal
+stays normative, and `docs/` implements it.
+
+| File | Owns |
+|---|---|
+| `docs/01_PRD.md` | problem, personas, 14 user stories, success metrics, 22 non-goals, dependencies D1–D7 |
+| `docs/02_AppFlow.md` | the 16 routes, app state machine, per-screen states, error/empty matrix, local event taxonomy |
+| `docs/03_UI_Spec.md` | measured palette + contrast, typography, evidence-level styling, components, RTL, accessibility |
+| `docs/04_TRD.md` | locked stack with exact versions, folder layout, pipeline stages, security constraints |
+| `docs/05_Schema.md` | Postgres DDL, IndexedDB shape, bundle contract, RLS/auth deferred to V2 |
+| `docs/06_Plan.md` | atomic dependency-ordered task list, Phase 0–4, status log |
+| `CLAUDE.md` · `.cursorrules` | the agent's operating contract: read order, hard rules, mandatory plan update |
+
+Two things the docs decide that this README's prose does not: V1 is a **web PWA
+with no accounts and no generative AI**, and its server is **two anonymous GET
+endpoints** plus a static content bundle. The reasoning is in `04_TRD.md` §1, and
+the deliberate deviation from the "Phase 1: DB & Auth" framing is argued in
+`06_Plan.md`'s Phase 1 box and `05_Schema.md` Part F.
+
+### Diagrams
+
 `docs/figures/` and `proposal/figures/` currently hold byte-identical copies of
 the same eighteen diagrams; the proposal resolves its image links against its own
 folder, so both copies are live until one is retired (§Project Structure).

@@ -2285,16 +2285,27 @@ original tree had no home for them.
 
 ### Current Repository Layout
 
-The proposal folder as it stands today is:
+The repository root as it stands today is:
 
 ```text
 The-path-initial-design-and-proposal/
 ├── README.md
-├── docs/figures/figure_1..18.png
+├── CLAUDE.md                              # agent operating contract
+├── .cursorrules                           # same contract, Cursor format
+├── .gitignore
+├── docs/
+│   ├── 01_PRD.md … 06_Plan.md             # the context architecture
+│   └── figures/figure_1..18.png
 └── proposal/
     ├── Live_the_Seerah_Product_Design_Proposal.md
     └── figures/figure_1..18.png      # byte-identical duplicate
 ```
+
+The `docs/01…06` set is the build contract derived from this proposal, and
+`docs/04_TRD.md` §4 is authoritative for the implementation tree that Phases of
+§31 add. Where §34's conceptual tree and `04_TRD.md` §4 differ (`design/figures/`
+vs `docs/figures/`, `app/backend/database` vs `apps/`+`packages/`), the TRD wins
+and the reason is recorded there.
 
 The duplicate exists because the proposal references `figures/…` relative to
 itself while the README references `docs/figures/…`. Until the target layout
@@ -2741,6 +2752,23 @@ Each item was a contradiction or a gap that would have reached implementation.
 27 Risks 6-10 added: grading disputes, ruling requests, special-category
    data, content bottleneck, script rendering.                            §33
 ```
+
+### Followed On 2026-10-31 By The Context Architecture
+
+This proposal was rewritten so that it could be turned into a build contract, and
+that contract now exists as `docs/01_PRD.md` … `docs/06_Plan.md`, with
+`CLAUDE.md` and `.cursorrules` as the agent operating rules. Three decisions were
+made there rather than here, and are authoritative:
+
+```text
+V1 target is a web PWA, not a native app          docs/04_TRD.md §1
+V1 corpus is cut again, from §30's 132 items to 46 items   docs/01_PRD.md §7
+Auth, accounts and RLS are V2; §30's "no account required" becomes an explicit
+architecture rule rather than a feature line                docs/05_Schema.md Part F
+```
+
+`docs/04_TRD.md` §4 is authoritative for the implementation folder tree where it
+differs from §34 above. §34 remains the conceptual map.
 
 ---
 

@@ -1,0 +1,137 @@
+# .cursorrules — Live the Seerah ﷺ
+
+Identical contract to `CLAUDE.md` at the repo root, in Cursor's format. If the
+two ever diverge, `CLAUDE.md` wins and this file gets corrected.
+
+---
+
+## 0. Always do this first
+
+Before any task, in order:
+
+1. `docs/01_PRD.md` → `docs/02_AppFlow.md` → `docs/03_UI_Spec.md` →
+   `docs/04_TRD.md` → `docs/05_Schema.md` → `docs/06_Plan.md`
+2. `proposal/Live_the_Seerah_Product_Design_Proposal.md` for any `§n` citation
+   (that file is the normative spec; `docs/` implements it). Read `§41` Open
+   Decisions at least once.
+
+Never start from the code. Never answer an architectural question from general
+knowledge of "how apps are built" — the answer is in these files, and it is often
+deliberately different from the default.
+
+**Conflict resolution:** `proposal/` > `docs/0X` > existing code > your judgement.
+Within `docs/`: behaviour → `02`, visual → `03`, technology → `04`, data → `05`,
+ordering → `06`, scope → `01`. If that does not settle it, STOP, add a
+`blocked(...)` line to `docs/06_Plan.md`'s Status Log naming both readings, and
+ask the user. Do not average two contradictory documents.
+
+## 1. Always do this last
+
+In the **same commit as the code**: tick the task in `docs/06_Plan.md` and append
+one Status Log line
+
+```text
+date   task   state   who   verify output / notes
+```
+
+`done` only if the task's `verify` command was actually run and its output
+matched. Otherwise `doing`, with what was not run. Never edit a `verify` clause to
+turn a failure into a pass. One task per commit; commit message names the task id.
+
+## 2. Never do these
+
+**Never write religious content.** No Qur'anic verse, hadith text or chain,
+authenticity grade, scholarly opinion, ruling, seerah narrative claim,
+`practice_level` assignment, or Arabic quotation — not in `content/`, not in a
+fixture, not in a test, not in a comment, not as a placeholder "so the screen
+renders". Structure only: schema, zod, YAML skeletons with `FIXTURE-` in every
+text field, taxonomy codes copied verbatim from the docs, and product UI copy that
+makes no religious claim. If a task truly needs religious text (`06_Plan.md` 4.10
+and downstream), stop and say so. This is the product's worst failure mode, not a
+formality.
+
+**Never resolve an open decision by picking a plausible default.** `proposal/`
+§41 (8 decisions) and `docs/01_PRD.md` §9 D1–D4 are for humans: grading
+authorities, licensing/editions, madhhab posture, model provider, privacy
+regime/DPO, reviewer identity and rate, business model, release-gate owner. The
+schema accommodates more than one answer on purpose.
+
+**Never add to V1:** accounts, sessions, auth, `user_id` columns, RLS, sync ·
+LLM calls, embeddings, vector search, generated text in any content field ·
+`navigator.geolocation`, motion sensors, geofencing, IP-based city inference ·
+third-party analytics, ads, beacons, error collectors · any server-side storage
+of user-typed or user-logged data. The server is exactly two anonymous GETs
+(`04_TRD` §6.1). If you think you need a POST or a per-item content endpoint,
+re-read `04_TRD` §1 and the Phase 1 box in `06_Plan.md` — the architecture is
+offline-bundle, not CRUD-API.
+
+**Never compute a spiritual state.** No score, streak-as-adjective, percentage,
+ring, level, badge, rank, or qualitative label inferred from behaviour. Plain
+counts of behaviour are allowed ("Practices logged this week: 3"); qualitative
+words come only from the user typing them (`proposal` §28, `05_Schema`
+`user_labels`).
+
+**Never render a Level 1–5 string without its evidence card** — enforced at build
+(`04_TRD` §7 invariant I8), not at runtime and not as a warning. Level 6 always
+shows the dashed border and "Our recommendation" (`03_UI_Spec` §4). If you are
+writing `if (evidence)` inside a component, the component is wrong.
+
+**Never offer a `historical_only` item as a practice to do today** — excluded in
+the retrieval query (`05_Schema` C.2), not in a component filter.
+
+**Never UPDATE or DELETE a published `content_item_version`** — an edit is a new
+`version_number` (`proposal` §6 invariant 4, `05_Schema` C3).
+
+**Never change the stack.** `04_TRD` §3's versions are exact and measured. Adding
+a dependency means editing `04_TRD` §3 first, in the same commit, with a
+justification. Absent by decision and not to be reintroduced: Tailwind or any CSS
+framework, Redux/Zustand/MobX, Next.js, Firebase/Supabase/Auth0, any LLM SDK,
+pgvector, any icon font, Docker.
+
+**Never fabricate a result.** Report "verified", "passing", "works on device" or
+"screenshot shows" only for something you actually ran or opened. Static checks
+did not catch five real defects in this project's history (`06_Plan.md` 4.9). UI
+work is done in the browser, including RTL and dark mode. Unverified = stated as
+unverified.
+
+## 3. Machine facts (measured; ignoring these costs hours)
+
+```bash
+export PATH="$HOME/.nvm/versions/node/v24.21.0/bin:$PATH"   # required for every
+export PATH="$HOME/postgresql/bin:$PATH"                    # node/npm/npx command
+# v24.18.0 does NOT exist on disk; nvm's default alias is v20.20.2
+```
+
+Postgres 15.7 standalone binaries; nothing listens on 5432 — use
+`scripts/dev-cluster.sh` (`05_Schema` Part D) or pglite in tests. No Docker, no
+Xcode (CLT only), no java on PATH, no `gh` CLI. git remote is HTTPS (SSH fails
+here with `Permission denied (publickey)`). Shell is **zsh**: `$PIPESTATUS` prints
+empty, unquoted globs expand before the command runs, and a no-match `grep` exits
+non-zero and silently truncates an `&&` chain — split chained commands.
+`python3` here has no `yaml` and no `PIL`.
+
+## 4. Code style
+
+Read a file before editing it. Prefer editing over creating; do not create summary,
+status or analysis documents that nobody asked for. Default to no comments — one
+short line only for a non-obvious *why* (e.g. why a trigger is `DEFERRABLE
+INITIALLY DEFERRED`, or why a hash mismatch keeps serving the old bundle). No
+speculative abstraction: the corpus is 46 items and the server is two endpoints,
+and `proposal` §39 says do not build for scale in Phase 1. No
+backwards-compatibility shims, no `_`-renamed unused vars, no `// removed`
+leftovers — delete unused code. Accessibility ships with the first commit of every
+component: focus-visible, labelled, meaning never carried by colour alone.
+
+## 5. Definition of done for a task
+
+```text
+□ code lives where 04_TRD §4 says
+□ its verify command was run and matched
+□ 06_Plan.md checkbox + Status Log line are in the same commit
+□ failure paths named by the task are tested, not only the happy path
+□ no rule in §2 above was bent to make it pass
+□ anything untested is stated as untested
+```
+
+Working in `06_Plan.md` order is mandatory: next ticked task, then next numeric
+task. Do not pull a Phase 3 task into Phase 1 because it looks quicker.
