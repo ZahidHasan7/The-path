@@ -194,11 +194,15 @@ CREATE TABLE narration (
 );
 ```
 
-`UNIQUE NULLS NOT DISTINCT` requires Postgres 15+; the dev machine runs 15.7
-(`04_TRD` §2), so it is available. `hadith_number` is `NOT NULL` while
-`book_number` is nullable, and with `NULLS NOT DISTINCT` two rows with
-`book_number IS NULL` and the same `hadith_number` in the same collection
-collide — which is the intent.
+`UNIQUE NULLS NOT DISTINCT` requires Postgres 15+. The dev machine runs 15.7
+(`04_TRD` §2). The hosted project's major version is **measured, not assumed** —
+`06_Plan` 0.8 reads `current_setting('server_version_num')::int` off it and the
+migration run refuses to start below 150000, because both uses of this clause —
+`narration` in A.3 and `evidence_link` in A.6 — would otherwise fail with a syntax
+error that reads like a typo. `hadith_number`
+is `NOT NULL` while `book_number` is nullable, and with `NULLS NOT DISTINCT` two
+rows with `book_number IS NULL` and the same `hadith_number` in the same
+collection collide — which is the intent.
 
 **Numbering is per-collection, not per-narration.** `hadith_collection`
 owns `numbering_edition`, so the same book under two numbering schemes is two
@@ -918,6 +922,12 @@ not yet store anything. It would be a large, untested, high-risk surface built
 for a requirement that does not exist yet.
 The V1 privacy posture is stronger precisely because it is simpler: the data
 that §35 classifies as sensitive never reaches a server.
+The hosted database being Supabase does not change this paragraph. Supabase Auth
+is switched off in V1 (`04_TRD` §3.7), so there is no `auth.users` to join to and
+no JWT claim for a policy to read. If V2 adopts Supabase Auth instead of the
+argon2id/opaque-token design above, that is a decision the owner makes explicitly —
+it replaces F.2 and F.3 wholesale, including the cookie and session shape, and is
+not something to arrive at by discovering the tables were already there.
 ```
 
 ## F.2 Tables V2 adds (shape locked now, DDL deferred)
@@ -999,3 +1009,29 @@ CREATE POLICY practice_log_owner ON practice_log_server
 One migration per commit, each applied against pglite in tests and against the
 throwaway cluster in the acceptance run. Never regenerate a committed
 migration — add the next one.
+
+**What these files may not contain, now that one target is managed Postgres**
+(`04_TRD` §3.7). The corpus database is hosted by a third party, and the
+connection role there is not the `initdb` superuser this schema was written
+against:
+
+```text
+no  CREATE ROLE / ALTER ROLE / DROP ROLE, and no GRANT or REVOKE touching the
+    platform's own roles. Their names are read from `pg_roles` by 06_Plan 0.8 and
+    written into 04_TRD §3.7 rather than listed here from memory — the point is the
+    rule: a migration may not name a role it did not create
+no  writes to the schemas the platform owns (`auth`, `storage`, `realtime` and
+    friends, all recorded by 06_Plan 0.8) — its own migrations will fight anything
+    placed in them
+no  CREATE EXTENSION — this schema needs none. `gen_random_uuid()` is core since
+    Postgres 13 and is what A.0 uses for rows with no natural key, so no pgcrypto
+    grant is required on the host (04_TRD §3.7 measures the version anyway)
+no  superuser-only settings (ALTER SYSTEM, CREATE PUBLICATION)
+```
+
+Roles and privileges are therefore a *deployment-time* concern owned by the
+platform, not schema state. That is a real change from Part D, whose throwaway
+cluster does `CREATE ROLE … LOGIN PASSWORD` inside its recipe: the cluster stays
+the test database precisely because it can do that, and `06_Plan` 0.8 measures
+`rolsuper`/`rolcreaterole` on the hosted connection instead of assuming either
+environment behaves like the other.

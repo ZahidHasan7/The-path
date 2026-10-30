@@ -106,6 +106,10 @@ verify    bash scripts/dev-cluster.sh && psql "$DATABASE_URL" -c "select 1"
           /tmp/lseerah-db
 done      05_Schema Part D's five lines are scripted. Prints credentials; writes
           them to nothing. No Docker (absent on this machine).
+          This stays the TEST database after 0.8 exists: it is the only place a
+          migration may be applied and thrown away between assertions, and it is
+          the only environment where the CREATE ROLE in Part D's own recipe is
+          legal. Supabase is the deploy target, never the test bed.
 ```
 
 ### 0.5 — ESLint + Prettier with the project's own rules
@@ -148,9 +152,51 @@ done      860 KB stops being duplicated. Do NOT move docs/figures/ — 18 links
           note 1).
 ```
 
+### 0.8 — Provision and measure the hosted Postgres
+
+```text
+does      stand up the Supabase project that hosts the corpus, then replace
+          04_TRD §3.7's three assumptions with numbers read off the live
+          connection
+touches   .env (never committed), .env.example, scripts/check-env.sh,
+          docs/04_TRD.md §2 and §3.7 (the measured values are written into the doc)
+depends   —
+blocked   the owner creates the project and its database password in the
+          dashboard. There is no Docker on this machine and no supabase CLI
+          (04_TRD §2), so `supabase start` is unavailable and every installer for
+          the CLI is a `curl | sh` the permission classifier blocks. An agent must
+          not write a CLI invocation into a script and report this step done.
+verify    SELECT current_setting('server_version_num')::int → ≥ 150000, and the
+          value is recorded in 04_TRD §3.7; below 150000, stop — UNIQUE NULLS NOT
+          DISTINCT (05_Schema A.3 and A.6) is a syntax error there and will read
+          like a typo
+          SELECT rolsuper, rolcreaterole FROM pg_roles WHERE rolname = current_user
+          → both recorded. Also record `SELECT rolname FROM pg_roles ORDER BY 1`
+          and `SELECT nspname FROM pg_namespace WHERE nspname NOT LIKE 'pg_%'`
+          into 04_TRD §3.7, so "which roles and schemas belong to the platform" is
+          a measurement this project holds rather than a guess repeated per task.
+          Then grep packages/db/migrations for CREATE ROLE,
+          ALTER ROLE and GRANT/REVOKE on any role just recorded → zero hits
+          (05_Schema, Migration order)
+          DATABASE_URL reaches :5432 directly or through the SESSION pooler;
+          grep the env files for ':6543' → zero hits. Then prove the rule instead
+          of trusting it: apply 0000_enums once through a :6543 URL and once
+          through :5432, and record in 04_TRD §3.7 which succeeded. Transaction
+          mode disables prepared statements (Supabase-documented); whether §3.2's
+          postgres.js driver survives that is a version property, and the answer
+          belongs in the doc as a measurement, not as a guess.
+          Auth, Storage, Realtime and the auto-generated REST API are all OFF in
+          the dashboard; grep -rn "service_role\|SUPABASE_KEY\|supabase-js"
+          apps packages → zero hits
+done      the hosted database is a measured environment rather than a second
+          schema to argue about. Tests still run on pglite and 0.4's throwaway
+          cluster; Supabase is where reviewed migrations land, nothing more.
+```
+
 **Phase 0 exit:** `npm ci && npm run lint && npm run typecheck && npm test` are
 all green on CI, and a teammate clone can reach that state with
-`scripts/check-env.sh` + `scripts/dev-cluster.sh`.
+`scripts/check-env.sh` + `scripts/dev-cluster.sh`. On a fresh clone,
+`check-env.sh` must also refuse a `:6543` `DATABASE_URL` (0.8).
 
 ---
 
@@ -547,17 +593,29 @@ naturally).
 ```text
 does      every colour, type, spacing, radius and elevation token from
           03_UI_Spec §2, §3, §6 as custom properties, light and dark
-touches   apps/web/src/styles/{tokens.css,dark.css,type.css,rtl.css}
+touches   apps/web/src/styles/{tailwind.css,tokens.css,dark.css,type.css,rtl.css},
+          apps/web/vite.config.ts (the @tailwindcss/vite plugin)
 depends   0.2
 verify    a test parses the token tables in `03_UI_Spec` §2 and §3 and does a
-          TWO-WAY check against tokens.css: every declared hex appears verbatim
+          TWO-WAY check against the token files together (light from tokens.css,
+          dark from dark.css; the split between those two files is a layout choice,
+          but §2's hexes must be found somewhere in styles/ and §3's somewhere
+          else is not allowed to become a third source): every declared hex appears
+          verbatim
           (light #F2F5F4, #FFFFFF, #0C1C34, #5C6C74, #0C6C6C, #B48C2C, #8A671A,
           #DCECE4, #EDF5F2, #F7EFDC, #14344C, #D5DCDA, #AAB5B2, #A32B1E,
-          #FBEAE7, #1F6B4A; dark #0C1420, #16283A, #E8EDEB, #7FB3AE, and the rest
-          of `03_UI_Spec` §3), and every hex in tokens.css appears in
-          `03_UI_Spec` §2/§3. Then grep apps/web/src for a `#` hex literal
-          outside styles/ → zero hits
-done      the palette is one file. No component may write a hex literal.
+          #FBEAE7, #1F6B4A; dark #0C1420, #16283A, #E8EDEB, #7FB3AE and the rest
+          of `03_UI_Spec` §3 — and specifically dark #2AA0A0, which replaces the
+          3.99-ratio #14888A, plus the dark --gold-700 and --toast entries §3 now
+          defines), and every hex in styles/*.css appears in
+          `03_UI_Spec` §2/§3. Then grep apps/web/src for a
+          `#` hex literal outside styles/ → zero hits, AND grep for Tailwind
+          arbitrary colour values `-\[[^\]]*#`, `-\[[^\]]*hsl(`, `-\[[^\]]*rgb(`
+          → zero hits (04_TRD §7 I11). @theme in tailwind.css must reference the
+          custom properties, not restate them: a second list of hexes is the same
+          defect in a new file.
+done      the palette is one directory. No component may write a hex literal, and
+          Tailwind's escape hatch does not bypass that.
 ```
 
 ### 3.2 — Arabic font + the ﷺ glyph gate
@@ -615,7 +673,10 @@ verify    tests with the fetch mocked: content_hash mismatch → the old bundle 
           → ERROR_FATAL with the update copy; a retracted slug disappears from
           retrieval within one poll; offline first run → ERROR_FATAL with retry,
           not a blank screen
-done      §22.2's propagation path, proven with a mocked 500 before Phase 4
+done      §22.2's propagation path, proven with a mocked 500 before Phase 4.
+          Not a zustand job — react-query already models BOOT/FETCHING/READY/
+          ERROR_FATAL; a store mirroring it here is the second source of truth
+          04_TRD §3.1 admits zustand only to avoid.
 ```
 
 ### 3.6 — Context engine + prayer times + Hijri
@@ -648,7 +709,11 @@ verify    same bundleVersion + same localDate → same itemId across 200 runs;
           selection function's signature accepts NO behavioural input — a test
           that passes a practice_log into it must not compile.
 done      the V1 experiment is measurable only if this is fixed; V2
-          personalization is a different task, not an edit to this one
+          personalization is a different task, not an edit to this one.
+          zustand's one legitimate job: state/selection.ts holds the window in
+          memory for rendering. The durable copy stays in the 05_Schema Part B
+          store — no zustand persist middleware (04_TRD §3.1), and I12 keeps
+          content rows out of the store entirely.
 ```
 
 ### 3.8 — Evidence Card + Block primitives
@@ -1015,7 +1080,13 @@ These are not forgotten; they are outside V1 and adding them is scope drift
 against §30:
 
 ```text
-auth / accounts / sync / RLS        V2 — 05_Schema Part F locks the shape
+auth / accounts / sync / RLS        V2 — 05_Schema Part F locks the shape.
+                                     Supabase hosting the corpus (0.8) does NOT
+                                     make this available: its Auth, Storage,
+                                     Realtime and REST are switched off, and
+                                     turning one on is the V2 decision above, not
+                                     a dashboard toggle an agent may use to
+                                     "unblock" a task
 Ask the Seerah, any AI surface       V3 — §38's gates exist before it starts
 embeddings, pgvector, retrieval      V3
 personalization, recommendation      V2 — and 3.7 must not be edited for it

@@ -110,6 +110,14 @@ python3            present, but NO yaml module and NO PIL — do not write a
                    an existing node_modules, or add it to §3 by editing this doc)
 ImageMagick        absent; PNG inspection goes through `pngjs` in node_modules
 Docker / Xcode / java / gh   absent (`04_TRD` §1)
+Container runtimes  docker, podman, colima — all absent (re-measured 2026-10-31).
+                   This is why `supabase start` is not a dev story here: the
+                   local Supabase stack is Docker-only. §3.7 works around it.
+supabase CLI        absent (2026-10-31). No Homebrew on this box and the
+                   permission classifier blocks `curl | sh` installers, so
+                   installing it is the owner's own terminal action, not a task
+                   an agent can complete. Provisioning is therefore done in the
+                   dashboard and measured over psql (06_Plan 0.8).
 git                2.50.1; HTTPS push to GitHub works from this machine without
                    a prompt; SSH fails (Permission denied (publickey)) → always
                    use the https remote
@@ -125,11 +133,14 @@ Timezone of machine   Asia/Dhaka (relevant to §5.4; never assume UTC-local == d
 | Package | Exact version | Purpose | Why this and not the alternative |
 |---|---|---|---|
 | `vite` | `8.3.5` | build + dev server | native ESM, first-class PWA plugin; CRA is unmaintained |
+| `tailwindcss` | `4.3.3` | utility authoring over the `03_UI_Spec` tokens | v4 is CSS-first: no `tailwind.config.js`, the theme lives in `@theme` inside the same stylesheet that declares the custom properties, so there is still exactly one place a colour is written |
+| `@tailwindcss/vite` | `4.3.3` | Vite plugin for the above | must match `tailwindcss` exactly; `@tailwindcss/postcss` is the alternative and is NOT used — one integration path, not two |
 | `typescript` | `7.0.2` | type checking | strict mode only (`04_TRD` §3.5) |
 | `react` | `19.3.1` | view layer | RN migration path (`04_TRD` §1); no RSC — there is no server rendering in V1 |
 | `react-dom` | `19.3.1` | mount | must match `react` exactly |
 | `react-router-dom` | `7.18.5` | routing | the 16 routes in `02_AppFlow.md` §1 are declarative; a file-based router would fight the route table |
 | `@tanstack/react-query` | `5.105.0` | bundle/errata fetch + cache state machine | the app state machine in `02_AppFlow.md` §2 is `BOOT/READY/FETCHING/ERROR_FATAL`; react-query models exactly that, so no bespoke store is written |
+| `zustand` | `5.0.16` | device-local UI state only, and only where react-query is the wrong shape | scoped: the boot/offline flag and the 14-day rolling daily-selection window (`02_AppFlow` §5). Never a content cache — that is IndexedDB's job — and never persisted through zustand's own middleware; a store that needs to survive a reload writes through the `05_Schema` Part B stores |
 | `idb` | `8.0.4` | IndexedDB wrapper | 600 bytes, promise-based; the alternative (raw IDB) is where offline bugs hide |
 | `zod` | `4.6.7` | the single schema definition shared by client, bundle builder and authoring validator | one source of truth beats a JSON Schema + codegen pair |
 | `adhan` | `4.4.6` | prayer-time calculation | computes on-device from lat/lng/tz — **no API, no network, no permission** (§39 "computed on device") |
@@ -215,12 +226,17 @@ class of bug that silently renders `undefined` into a religious citation.
 ### 3.6 Not locked, and deliberately absent
 
 ```text
-Tailwind / styled-components / any CSS framework  — design tokens are CSS custom
-                                                     properties (`03_UI_Spec` §2);
-                                                     no utility framework
-Redux / Zustand / MobX                            — react-query + local state
+styled-components / emotion / Panda                — one styling path: Tailwind
+                                                     utilities over CSS custom
+                                                     properties (§3.1, §3.7)
+Redux / MobX / Jotai / Recoil                      — zustand (§3.1) + react-query;
+                                                     one global-store library is the
+                                                     ceiling, and §3.1 names the two
+                                                     stores allowed to exist
 Next.js / SSR                                     — no server rendering in V1
-Firebase / Supabase / Auth0                       — no accounts in V1 (`04_TRD` §1)
+Firebase / Auth0 / Clerk / any IdP                 — no accounts in V1 (`04_TRD` §1).
+                                                     Supabase IS used, but only as
+                                                     managed Postgres; see §3.7
 any LLM SDK, pgvector, embeddings lib, Qdrant     — Phase 3; adding one in Phase 1
                                                      is scope drift (§30)
 any analytics SDK (GA, PostHog, Mixpanel, Segment)— §35 class-A rule; the 13-event
@@ -228,6 +244,62 @@ any analytics SDK (GA, PostHog, Mixpanel, Segment)— §35 class-A rule; the 13-
                                                      device-local and never leaves
 any location / motion / geolocation permission    — §10, §29, Product Principle 6
 ```
+
+### 3.7 Supabase: adopted, and narrowed to one job
+
+Owner decision, 2026-10-31: **Supabase is the hosted Postgres. Nothing else.**
+It replaces "someone runs Postgres" as an ops arrangement. It does not replace
+`05_Schema`, the migration files, `drizzle`, or the two-GETs server.
+
+```text
+IN    managed Postgres reached by the pipeline and the read endpoints over a
+      plain connection string. `postgres` (postgres.js, §3.2) + drizzle stay
+      authoritative.
+OUT   Supabase Auth — off. Supabase Storage — off. Realtime — off.
+      Auto-generated REST (PostgREST) — off, and the `anon` / `service_role`
+      keys are not referenced by any file in this repo. V1 has no client-side
+      database access at all: the client reads a bundle from IndexedDB
+      (05_Schema Part B), never a table.
+```
+
+Three constraints that are not opinions, and the reason each exists:
+
+```text
+1  Connection mode. Use the direct connection (db.<ref>.supabase.co:5432) or the
+   SESSION pooler. Never the transaction pooler on :6543. Supabase documents that
+   transaction mode disables prepared statements, and §3.2's `postgres` driver
+   runs parameterised statements through the extended protocol — whether that
+   survives a transaction pooler is a property of the driver at a version, not
+   something this paragraph may settle by assertion. So 06_Plan 0.8 **tests it**:
+   apply migration 0000 twice, once through a :6543 URL and once through :5432, and
+   record which succeeds. The rule stands regardless of the outcome — migrations
+   and the A.7 constraint triggers run over direct or session pooler only —
+   because a silently re-plumbed connection is the failure mode that shows up as a
+   schema bug three phases later. `check-env.sh` asserts `DATABASE_URL` does not
+   contain `:6543`.
+2  Version. 05_Schema depends on `UNIQUE NULLS NOT DISTINCT` (A.3 `narration`,
+   A.6 `evidence_link`), which is PostgreSQL 15+. Supabase's connecting-to-postgres page does not state a
+   default major version, so do not assume one: 06_Plan 0.8 reads
+   `SELECT current_setting('server_version_num')::int` off the provisioned
+   project and records the measured number here. Fail the setup if it is < 150000.
+3  Privileges. The connection role on a managed project is not guaranteed to hold
+   CREATEROLE or superuser. The migration set therefore contains NO `CREATE ROLE`,
+   `ALTER ROLE`, `GRANT`/`REVOKE` on a role it did not create, and no writes into
+   a schema it does not own (`auth`, `storage`, `realtime` and friends are the
+   expected names, but 06_Plan 0.8 records the actual `pg_roles` and `pg_namespace`
+   sets into this section). 0.8 also measures
+   `SELECT rolsuper, rolcreaterole FROM pg_roles WHERE rolname = current_user`
+   instead of this paragraph being taken on trust.
+```
+
+Local development does **not** move to Supabase. There is no Docker on this
+machine (§2) and the local Supabase stack requires it, so `supabase start` is not
+available; and `06_Plan` Phase 1's migration tests need a database that is safe to
+drop between assertions. The throwaway cluster of `05_Schema` Part D stays the
+test database — that is what its `initdb`/`pg_ctl` recipe at :55432 is for — and
+Supabase is the environment the reviewed migrations are *applied* to. Two
+environments, one DDL, no divergence, because pglite (§3.2) runs the identical SQL
+in CI.
 
 ---
 
@@ -277,8 +349,14 @@ and server as source, not as a published package.
 │           │               Skeleton,ErrorState,ArabicText,Citation}.tsx
 │           ├── lib/{context-engine,bundle-loader,idb,prayer-times,hijri,
 │           │        selection,search,analytics,theme}.ts
+│           ├── state/{boot.ts,selection.ts}  ← zustand, §3.1 scope only; no
+│           │        content in here (pipeline:check I12)
 │           ├── db/schema.ts          ← IndexedDB object stores (05_Schema Part B)
-│           └── styles/{tokens.css,dark.css,rtl.css,type.css}
+│           └── styles/{tailwind.css,tokens.css,dark.css,rtl.css,type.css}
+│                   ↑ @import "tailwindcss" + the @theme block that re-exports the
+│                     custom properties. styles/ is the only place a hex may
+│                     appear — tokens.css for §2, dark.css for §3 (I11); v4 has no
+│                     tailwind.config.js, so do not create one
 │
 ├── design/                        ← architecture notes, non-figure assets
 ├── research/                      ← licensing notes, grading policy, reviewer roster
@@ -501,7 +579,23 @@ I7  every contextual practice has non-empty conditions; every practice_level
 I8  every Level 1–5 string resolves to an evidence_link present in the bundle
 I9  every taxonomy code referenced by an item exists in content/taxonomy
 I10 no narration is used by two items with contradictory grades
+I11 no hex colour literal and no Tailwind arbitrary colour value (`text-[#…]`,
+    `bg-[#…]`, `border-[hsl(…)]`) anywhere outside `apps/web/src/styles/` — the
+    token files themselves, `tokens.css` for §2 and `dark.css` for §3, are the only
+    permitted locations. This is the guard that makes §3.7's Tailwind
+    adoption safe: `pipeline:contrast` can only audit colours it can enumerate by
+    name, and `#B48C2C` at 3.12 against `--surface` is exactly the value a
+    hand-written literal would smuggle past it.
+I12 no `zustand` store holds content items, evidence links or bundle data —
+    those reach components through the IndexedDB retrieval layer (§5.2) and a
+    store that copies them creates a second source of truth that can disagree
+    with the offline bundle
 ```
+
+`scripts/check-env.sh` asserts the three §3.7 constraints before any database
+command runs: `DATABASE_URL` is not a `:6543` transaction pooler,
+`current_setting('server_version_num')::int` ≥ 150000, and the connection role is
+not being relied on for `CREATE ROLE` (migrations are grepped for it, §3.7 item 3).
 
 CI (`v1` = every push, `main` gate = merge):
 
@@ -530,9 +624,17 @@ IndexedDB. That is the whole §35 exposure surface for V1 and it is why
 Consequences an agent will be tempted to violate, and must not:
   - do not add a "backup your progress" endpoint in V1
   - do not send analytics events anywhere
-  - do not put the city in a query string to a third party (there are no third
-    parties; `04_TRD` §3.6)
+  - do not put the city in a query string to a third party. The client contacts no
+    third party at all (`04_TRD` §3.6); the one third party in the system is §3.7's
+    content host, and it never sees a city, a prayer time or a log — those are
+    IndexedDB-only
   - do not log request bodies server-side; access logs carry path + status only
+  - the hosted corpus database (§3.7) is a **content** processor, not a user-data
+    one: no table in `05_Schema` Part A has a column that could identify a person,
+    and there is no write path into it from a client. That is what keeps a managed
+    Postgres compatible with the paragraph above. Add Supabase to the processor
+    list required by `§41.5` — that decision is the owner's and is still open —
+    but do not treat its presence as authorising a user table.
 ```
 
 ### 8.2 Secrets
@@ -541,6 +643,12 @@ Consequences an agent will be tempted to violate, and must not:
 * No secret exists in the client bundle. There is nothing to hide from a user
   who opens devtools — the corpus is public by design.
 * Server env: PORT, DATABASE_URL, LOG_LEVEL. Nothing else in V1.
+* `DATABASE_URL` is the Supabase Postgres connection string (§3.7) in direct or
+  session-pooler form. Supabase's `anon` and `service_role` keys do not exist in
+  this project's env, because Auth, Storage, Realtime and the auto-generated REST
+  API are all off. A grep for `service_role`, `supabase-js` or `SUPABASE_KEY`
+  under `apps/` and `packages/` must return zero hits; if one appears, someone has
+  re-opened the accounts decision that §3.7 closed.
 * Env access is server-only. The build MUST fail if client code references
   `process.env`; enforce with a `vite` alias that maps process.env to a Proxy
   which throws, plus a CI grep for `process.env` under apps/web/src.

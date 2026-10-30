@@ -36,6 +36,24 @@ are derived from them by inverting luminance and then adjusted until every pair
 clears AA — they are not found in any figure and must not be "corrected" back
 toward one.
 
+**Tailwind is the authoring syntax, not a second palette.** `04_TRD` §3.1 admits
+`tailwindcss 4.3.3` and the §7 specs below are written as
+`bg --teal-500 · text --ink-inverse`, which is normative in either notation. The
+theme is exposed to Tailwind by a v4 `@theme` block in `styles/tailwind.css` that
+points back at the custom properties declared in `tokens.css` and `dark.css`, so a
+custom property remains the only definition of a colour; there is no
+`tailwind.config.js` and no second list of hexes. What is forbidden is the
+arbitrary value: `text-[#B48C2C]` compiles, renders, and is invisible to
+`pipeline:contrast`, which can only audit colours it can enumerate by name — and
+`#B48C2C` is the 3.12-ratio gold this document spends §9 proving unusable as text.
+`04_TRD` §7's invariant I11 fails the build on any hex outside the `styles/` token
+files (`tokens.css` for §2, `dark.css` for §3).
+The scope of that guard is deliberate and narrow: §5's type scale and §6's spacing
+scale are written as numbers, not custom properties, so I11 does not cover them
+and no build gate does. Off-scale spacing is a visual defect caught in review;
+an off-palette colour is a trust defect, which is why only the colour rule is
+executable.
+
 ---
 
 ## 2. Colour Tokens — Light
@@ -261,6 +279,10 @@ column, centred — **not** a sidebar app; do not invent one).
 ---
 
 ## 7. Core Components
+
+The `bg … · text … · h48 · r10` lines below are the normative spec. Tailwind
+classes are an implementation of them, not a re-derivation: if a utility and a
+line here disagree, this file wins and the component is wrong.
 
 ### Button
 ```
@@ -498,6 +520,8 @@ DO   prefer borders to shadows; this design is flat by intent
 
 DON'T introduce a new hue without updating this file
 DON'T use --gold-500 for text (measured 3.12 — fails AA)
+DON'T write a Tailwind arbitrary value for a colour — `text-[#0C6C6C]` is the same
+  act as hard-coding the hex and I11 fails on both; use the token utility
 DON'T add a score, ring, streak, badge or level anywhere
 DON'T let Arabic truncate, ellipsise, or scroll sideways
 DON'T add an illustration to an empty state

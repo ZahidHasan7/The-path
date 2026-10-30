@@ -1297,6 +1297,13 @@ endpoints** plus a static content bundle. The reasoning is in `04_TRD.md` §1, a
 the deliberate deviation from the "Phase 1: DB & Auth" framing is argued in
 `06_Plan.md`'s Phase 1 box and `05_Schema.md` Part F.
 
+A third, decided by the owner on 2026-10-31: the corpus database is hosted on
+**Supabase as managed Postgres only** — its Auth, Storage, Realtime and
+auto-generated REST API are switched off, so hosting there does not put a write
+path, an account system, or user data on any server (`04_TRD.md` §3.7). Styling is
+Tailwind utilities written over the design tokens, and `zustand` holds two small
+pieces of device-local state (`04_TRD.md` §3.1).
+
 ### Diagrams
 
 `docs/figures/` and `proposal/figures/` currently hold byte-identical copies of

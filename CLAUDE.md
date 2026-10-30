@@ -167,9 +167,30 @@ The schema deliberately accommodates more than one answer (e.g. nullable
 `04_TRD` §3's versions are exact and were measured from the registry. Do not
 upgrade, downgrade, or add a dependency mid-task. Adding a package means editing
 `04_TRD` §3 first, in the same commit, and justifying why the locked set is
-insufficient. Notably absent and not to be reintroduced: Tailwind or any CSS
-framework, Redux/Zustand, Next.js, Firebase/Supabase/Auth0, any LLM SDK, any
-icon font, and Docker (it is not installed here).
+insufficient. Notably absent and not to be reintroduced: Next.js, any CSS-in-JS
+framework (styled-components/emotion), Redux/MobX/Jotai, Firebase/Auth0/Clerk or
+any other IdP, any LLM SDK, any icon font, and Docker (it is not installed here).
+
+Three things the owner admitted on 2026-10-31, each narrower than it sounds:
+
+```text
+tailwindcss 4.3.3   authoring syntax over the 03_UI_Spec tokens, nothing more.
+                    No arbitrary colour values — `text-[#0C6C6C]` fails the build
+                    (04_TRD §7 I11) because pipeline:contrast can only audit
+                    colours it can enumerate by name. No tailwind.config.js: v4 is
+                    CSS-first and @theme re-exports the custom properties.
+zustand 5.0.16      device-local UI state only: state/boot.ts, state/selection.ts.
+                    Never a content cache, never its own persist middleware, and
+                    never the react-query fetch state machine of 02_AppFlow §2.
+Supabase            MANAGED POSTGRES ONLY (04_TRD §3.7). Its Auth, Storage,
+                    Realtime and auto-generated REST are switched off, so the
+                    presence of auth.users in the hosted database is not
+                    permission to use it — V1's no-accounts rule stands, and
+                    Supabase's anon/service_role keys appear in no file here.
+```
+
+`04_TRD` §3.7 is authoritative on all three; if this section and it disagree, it
+wins.
 
 ### 3.9 Never fabricate a verification result
 

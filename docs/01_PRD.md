@@ -310,12 +310,14 @@ not a date).
 | D3 | Madhhab posture: neutral vs single-school | OPEN (§41.3) | `practice_level` assignment |
 | D4 | Source editions + translation licensing | OPEN (§41.2) | all content ingest |
 | D5 | V1 corpus authored (46 items) | NOT STARTED | everything user-facing |
-| D6 | Postgres 15.7 on the dev machine | ✓ measured | schema |
+| D6 | Postgres 15.7 on the dev machine | ✓ measured | schema (test database) |
 | D7 | Node 24.21 via nvm | ✓ measured | build |
+| D8 | Supabase project provisioned, managed Postgres only (`04_TRD` §3.7) | **NOT STARTED — owner console action** | `06_Plan` 0.8, and applying reviewed migrations anywhere real. No Docker and no supabase CLI here (`04_TRD` §2), so an agent cannot create it; Auth, Storage, Realtime and REST must be left OFF |
 
 D1–D4 are human decisions; the `§41.n` numbers are items of
 proposal §41's open-decision list, cited in that form throughout `docs/`. **An agent must not resolve them by picking a
-plausible default.** If a task requires one, stop and ask.
+plausible default.** If a task requires one, stop and ask. D8 is a human *action*
+rather than a decision — the choice is already made, only the clicking is not.
 
 ---
 

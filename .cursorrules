@@ -84,9 +84,26 @@ the retrieval query (`05_Schema` C.2), not in a component filter.
 
 **Never change the stack.** `04_TRD` §3's versions are exact and measured. Adding
 a dependency means editing `04_TRD` §3 first, in the same commit, with a
-justification. Absent by decision and not to be reintroduced: Tailwind or any CSS
-framework, Redux/Zustand/MobX, Next.js, Firebase/Supabase/Auth0, any LLM SDK,
-pgvector, any icon font, Docker.
+justification. Absent by decision and not to be reintroduced: any CSS-in-JS
+framework, Redux/MobX/Jotai, Next.js, Firebase/Auth0/Clerk or any IdP, any LLM
+SDK, pgvector, any icon font, Docker.
+
+Admitted 2026-10-31, each narrower than it sounds — `04_TRD` §3.7 and
+`CLAUDE.md` §3.8 are authoritative:
+
+```text
+tailwindcss 4.3.3   utilities over the 03_UI_Spec tokens. Arbitrary colour values
+                    (`text-[#…]`, `bg-[hsl(…)]`) are build failures (I11); they
+                    bypass the only gate that can audit contrast. No
+                    tailwind.config.js — @theme in styles/tailwind.css re-exports
+                    the custom properties, which stay the single definition.
+zustand 5.0.16      state/boot.ts and state/selection.ts only. Not a content
+                    cache, no persist middleware, not a rival to react-query.
+Supabase            managed Postgres, full stop. Auth/Storage/Realtime/REST are
+                    off; no anon or service_role key in any file; the client
+                    reads IndexedDB, never a table. Discovering auth.users is not
+                    a reason to add accounts to V1.
+```
 
 **Never fabricate a result.** Report "verified", "passing", "works on device" or
 "screenshot shows" only for something you actually ran or opened. Static checks
