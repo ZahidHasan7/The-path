@@ -95,7 +95,7 @@ done      the §7 stage list of 04_TRD is executable vocabulary, so a stage can
           never be silently skipped
 ```
 
-### 0.4 — Local Postgres recipe
+### 0.4 — Local Postgres recipe — done 2027-01-01
 
 ```text
 does      one command starts and one stops a throwaway cluster
@@ -1110,6 +1110,7 @@ date         task   state   who      verify output / notes
 2027-01-01   0.1    done    Buffy    fresh env -i shell: bash scripts/check-env.sh → "node v24.21.0 ok / npm 11.19.0 ok / psql 15.7 ok", exit 0; :6543 DATABASE_URL refused, exit 1
 2027-01-01   0.2    done    Buffy    npm ci exit 0; npm run typecheck --workspaces --if-present → 5 workspaces, zero errors
 2027-01-01   0.3    done    Buffy    npm run lists all 20 scripts; every content:* and db:seed → exit 1 "no migrations yet" (cli stub), no "script not found"
+2027-01-01   0.4    done    Buffy    bash scripts/dev-cluster.sh → export DATABASE_URL=…:55432/seerah_authoring; psql "$DATABASE_URL" -c "select 1" → 1 row; dev-cluster-down.sh → /tmp/lseerah-db removed
 ```
 
 States: `todo` · `doing` · `done` · `blocked(<reason>)` · `skipped(NOT ALLOWED)`
