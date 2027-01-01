@@ -1,14 +1,10 @@
-import { readdir, readFile } from 'node:fs/promises';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { PGlite } from '@electric-sql/pglite';
 import { practiceLevelValues } from '../../packages/db/src/enums';
+import { migratedDb } from './helpers';
 
 // 06_Plan 1.1 — migrations run in-process on pglite with the same SQL as the
 // throwaway cluster (05_Schema D4).
-
-const migrationsDir = fileURLToPath(new URL('../../packages/db/migrations', import.meta.url));
 
 // 05_Schema §A.1, sorted by name.
 const enumTypes = [
@@ -27,11 +23,7 @@ describe('0000_enums', () => {
   let db: PGlite;
 
   beforeAll(async () => {
-    db = new PGlite();
-    const files = (await readdir(migrationsDir)).filter((f) => f.endsWith('.sql')).sort();
-    for (const file of files) {
-      await db.exec(await readFile(join(migrationsDir, file), 'utf8'));
-    }
+    db = await migratedDb();
   });
 
   afterAll(async () => {

@@ -247,7 +247,7 @@ done      no enum is defined anywhere else in the codebase, ever
 `practice_level` has exactly eight values because §8 makes it a closed enum.
 Adding a ninth is a spec change that goes through `proposal/`, not a migration.
 
-### 1.2 — Drizzle schema for §A.2 and §A.3
+### 1.2 — Drizzle schema for §A.2 and §A.3 — done 2027-01-01
 
 ```text
 does      licence, grade_source, licence-gated sources, hadith_collection,
@@ -1116,6 +1116,7 @@ date         task   state   who      verify output / notes
 2027-01-01   0.8    blocked(owner creates the Supabase project and DB password; no Docker, no supabase CLI — 06_Plan 0.8)    Buffy    not started
 2027-01-01   0.6    doing   Buffy    run 53156781965 on b538d2f: install, typecheck, lint, unit tests = success; bundle size report step = success; pipeline:validate = failure (0.3 stub "no migrations yet"); later stages skipped → job red until 2.2, so 0.6 stays doing
 2027-01-01   1.1    done    Buffy    0000_enums.sql applied to the 0.4 cluster: psql select typname, enum_range(null::practice_level) from pg_type where typtype='e' → 9 rows (one per §A.1 type), practice_level = 8 §8 values in order; tests/integration/enums.test.ts on pglite → 2 passed (9 types, 8 values); npm run typecheck, lint exit 0; drizzle-orm 0.45.4 in packages/db, @electric-sql/pglite 0.5.13 at root (both already in 04_TRD §3.2)
+2027-01-01   1.2    done    Buffy    0001_licence.sql + 0002_sources.sql on pglite: tests/integration/sources.test.ts → 9 tests passed (valid rows accepted; no grade_source_id, scholars_differ without notes, cleared licence with null holder, redistribution on unverified, level_ceiling outside l2/l3, duplicate collection+book+number incl. null book_number, surah 115 / ayah 0 all rejected); npm run typecheck, lint exit 0
 ```
 
 States: `todo` · `doing` · `done` · `blocked(<reason>)` · `skipped(NOT ALLOWED)`
