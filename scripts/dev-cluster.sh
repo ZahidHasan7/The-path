@@ -17,6 +17,8 @@ if ! pg_ctl -D "$DB_DIR" status >/dev/null 2>&1; then
   pg_ctl -D "$DB_DIR" -o "-p $PG_PORT -k /tmp" -l /tmp/lseerah.log start >/dev/null
 fi
 
-createdb -h 127.0.0.1 -p "$PG_PORT" -U admin "$DB_NAME" 2>/dev/null || true
+if ! psql -h 127.0.0.1 -p "$PG_PORT" -U admin -d postgres -tAc "select 1 from pg_database where datname = '$DB_NAME'" | grep -q 1; then
+  createdb -h 127.0.0.1 -p "$PG_PORT" -U admin "$DB_NAME"
+fi
 
 echo "export DATABASE_URL=\"postgres://admin@127.0.0.1:$PG_PORT/$DB_NAME?sslmode=disable\""

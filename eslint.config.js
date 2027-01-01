@@ -1,6 +1,5 @@
 import js from '@eslint/js';
 import babelParser from '@babel/eslint-parser';
-import globals from 'globals';
 
 // 06_Plan 0.5 — the four rules that matter here. Style is Prettier's job.
 
@@ -121,18 +120,7 @@ const seerahRules = {
 };
 
 export default [
-  {
-    ignores: [
-      '**/node_modules/**',
-      '**/dist/**',
-      '**/build/**',
-      'docs/**',
-      'proposal/**',
-      'content/**',
-      'design/**',
-      'research/**',
-    ],
-  },
+  { ignores: ['**/dist/**', '**/build/**'] },
   js.configs.recommended,
   {
     files: ['**/*.{ts,tsx}'],
@@ -151,7 +139,6 @@ export default [
   },
   {
     files: ['apps/web/src/**/*.{ts,tsx}'],
-    languageOptions: { globals: globals.browser },
     plugins: { seerah: { rules: seerahRules } },
     rules: {
       'seerah/no-process-env': 'error',
@@ -165,15 +152,5 @@ export default [
   {
     files: ['apps/web/src/components/**/*.{ts,tsx}', 'apps/web/src/screens/**/*.{ts,tsx}'],
     rules: { 'seerah/no-direct-indexedb-in-components': 'error' },
-  },
-  {
-    files: [
-      'apps/server/src/**/*.{ts,tsx}',
-      'packages/*/src/**/*.{ts,tsx}',
-      'scripts/**/*.{js,mjs,ts}',
-      'tests/**/*.{ts,tsx}',
-      'eslint.config.js',
-    ],
-    languageOptions: { globals: globals.node },
   },
 ];
