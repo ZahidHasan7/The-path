@@ -267,7 +267,7 @@ done      05_Schema A.2/A.3 compile and their constraints are proven by tests,
           not by reading
 ```
 
-### 1.3 — Taxonomy tables
+### 1.3 — Taxonomy tables — done 2027-01-01
 
 ```text
 does      period, time_band + time_band_enabled, situation, character_trait,
@@ -1117,6 +1117,7 @@ date         task   state   who      verify output / notes
 2027-01-01   0.6    doing   Buffy    run 53156781965 on b538d2f: install, typecheck, lint, unit tests = success; bundle size report step = success; pipeline:validate = failure (0.3 stub "no migrations yet"); later stages skipped → job red until 2.2, so 0.6 stays doing
 2027-01-01   1.1    done    Buffy    0000_enums.sql applied to the 0.4 cluster: psql select typname, enum_range(null::practice_level) from pg_type where typtype='e' → 9 rows (one per §A.1 type), practice_level = 8 §8 values in order; tests/integration/enums.test.ts on pglite → 2 passed (9 types, 8 values); npm run typecheck, lint exit 0; drizzle-orm 0.45.4 in packages/db, @electric-sql/pglite 0.5.13 at root (both already in 04_TRD §3.2)
 2027-01-01   1.2    done    Buffy    0001_licence.sql + 0002_sources.sql on pglite: tests/integration/sources.test.ts → 9 tests passed (valid rows accepted; no grade_source_id, scholars_differ without notes, cleared licence with null holder, redistribution on unverified, level_ceiling outside l2/l3, duplicate collection+book+number incl. null book_number, surah 115 / ayah 0 all rejected); npm run typecheck, lint exit 0
+2027-01-01   1.3    done    Buffy    0003_taxonomy.sql on pglite: tests/integration/taxonomy.test.ts → 8 tests passed (event 'exact' with no date rejected, ninth time_band.position rejected, priority 9 / hijri_month 13 / hijri_day 31 / duplicate order_index rejected; migrations contain no parent_id and no REFERENCES situation); npm run typecheck, lint exit 0
 ```
 
 States: `todo` · `doing` · `done` · `blocked(<reason>)` · `skipped(NOT ALLOWED)`
