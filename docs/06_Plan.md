@@ -138,7 +138,7 @@ done      a red build is visible from the phone. Note `gh` is absent here
           read in the browser.
 ```
 
-### 0.7 — Retire the duplicate figures
+### 0.7 — Retire the duplicate figures — done 2027-01-01
 
 ```text
 does      one copy of each diagram, referenced by both documents
@@ -1112,6 +1112,8 @@ date         task   state   who      verify output / notes
 2027-01-01   0.3    done    Buffy    npm run lists all 20 scripts; every content:* and db:seed → exit 1 "no migrations yet" (cli stub), no "script not found"
 2027-01-01   0.4    done    Buffy    bash scripts/dev-cluster.sh → export DATABASE_URL=…:55432/seerah_authoring; psql "$DATABASE_URL" -c "select 1" → 1 row; dev-cluster-down.sh → /tmp/lseerah-db removed
 2027-01-01   0.5    done    Buffy    temp probes (deleted after): fetch in screens, process.env in web, indexedDB in components, dangerouslySetInnerHTML → 4 errors, one per rule; npm run lint clean exit 0; eslint deps added to 04_TRD §3.4
+2027-01-01   0.7    done    Buffy    17 links rewritten to ../docs/figures/ (all 17 targets exist); uniq -d empty; proposal/figures/ deleted; proposal §34 prose tree left as written (04_TRD §4 reconciliation note 1 rules)
+2027-01-01   0.8    blocked(owner creates the Supabase project and DB password; no Docker, no supabase CLI — 06_Plan 0.8)    Buffy    not started
 ```
 
 States: `todo` · `doing` · `done` · `blocked(<reason>)` · `skipped(NOT ALLOWED)`

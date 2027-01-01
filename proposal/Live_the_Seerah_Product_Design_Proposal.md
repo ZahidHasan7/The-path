@@ -192,7 +192,7 @@ Examples:
 
 ### Combined Model
 
-![TIME × SITUATION × CHARACTER](figures/figure_2.png)
+![TIME × SITUATION × CHARACTER](../docs/figures/figure_2.png)
 
 ```text
                      TIME
@@ -222,7 +222,7 @@ It should not overwhelm the user with menus.
 
 ### Example Information Architecture
 
-![Home Information Architecture](figures/figure_3.png)
+![Home Information Architecture](../docs/figures/figure_3.png)
 
 ```text
 LIVE THE SEERAH
@@ -292,7 +292,7 @@ display text at evidence Level 1–5 unless it carries its evidence card (§7).
 
 The defining experience is a continuous day.
 
-![One Day Experience](figures/figure_4.png)
+![One Day Experience](../docs/figures/figure_4.png)
 
 ```text
 WAKE UP
@@ -348,7 +348,7 @@ The technical heart of the product is a structured **Seerah Engine**.
 
 Instead of storing only articles, every knowledge item should contain structured relationships and metadata.
 
-![Seerah Engine](figures/figure_5.png)
+![Seerah Engine](../docs/figures/figure_5.png)
 
 > **Figure erratum.** `figure_5` currently draws the pipeline as
 > `Event → Practice → Evidence → Application`, which places practice *upstream*
@@ -487,7 +487,7 @@ Religious information requires a stronger evidence architecture than a normal co
 
 The system should never allow an AI-generated sentence to appear as an unsupported Prophetic statement.
 
-![Evidence Architecture](figures/figure_6.png)
+![Evidence Architecture](../docs/figures/figure_6.png)
 
 ## Suggested Evidence Levels
 
@@ -700,7 +700,7 @@ Current activity
 Relevant occasion
 ```
 
-![Live Mode Context Engine](figures/figure_9.png)
+![Live Mode Context Engine](../docs/figures/figure_9.png)
 
 ### Where Each Signal Comes From
 
@@ -795,7 +795,7 @@ Normal Daily Context
 
 Chronology remains an important part of the product, but it should support rather than dominate the daily experience.
 
-![Seerah Timeline](figures/figure_10.png)
+![Seerah Timeline](../docs/figures/figure_10.png)
 
 ```text
 Before Prophethood
@@ -906,7 +906,7 @@ This everyday layer can be one of the strongest differentiators of the product.
 
 Every content item should use three layers.
 
-![Know Understand Live](figures/figure_11.png)
+![Know Understand Live](../docs/figures/figure_11.png)
 
 ## 1. KNOW
 
@@ -993,7 +993,7 @@ This creates gradual development rather than information overload.
 
 Two users should not necessarily see the same content ordering.
 
-![Personalization](figures/figure_12.png)
+![Personalization](../docs/figures/figure_12.png)
 
 ### Example
 
@@ -1043,7 +1043,7 @@ The AI layer can support natural-language questions.
 
 ### Processing Flow
 
-![Ask the Seerah](figures/figure_8.png)
+![Ask the Seerah](../docs/figures/figure_8.png)
 
 ```text
 USER QUESTION
@@ -1161,7 +1161,7 @@ previous V1 listing contradicted both the roadmap and `figure_18`.
 
 AI should be treated as an **interface layer over a controlled knowledge base**.
 
-![AI Governance](figures/figure_7.png)
+![AI Governance](../docs/figures/figure_7.png)
 
 ```text
 USER
@@ -1231,7 +1231,7 @@ stages shown in this section's diagram; it is listed for regeneration in §42.
 
 Retrieval-Augmented Generation is more suitable for this use case than an unrestricted chatbot.
 
-![Grounded RAG Pipeline](figures/figure_16.png)
+![Grounded RAG Pipeline](../docs/figures/figure_16.png)
 
 ### Query Flow
 
@@ -1337,7 +1337,7 @@ This makes the application educational rather than mechanical.
 
 Scholar involvement should exist from the beginning of the product architecture.
 
-![Scholar Review Workflow](figures/figure_13.png)
+![Scholar Review Workflow](../docs/figures/figure_13.png)
 
 ```text
 CONTENT SUBMITTED
@@ -1424,7 +1424,7 @@ infallible and there was no path for a published item later found to be wrong:
 
 The long-term system should represent relationships explicitly.
 
-![Knowledge Graph](figures/figure_14.png)
+![Knowledge Graph](../docs/figures/figure_14.png)
 
 ```text
                      PROPHET ﷺ
@@ -1493,7 +1493,7 @@ a knowledge graph into a source of weak associations presented as insight.
 
 # 24. High-Level Technical Architecture
 
-![Technical Architecture](figures/figure_15.png)
+![Technical Architecture](../docs/figures/figure_15.png)
 
 ```text
                     MOBILE / WEB APP
@@ -1558,7 +1558,7 @@ The application can eventually understand:
 
 > **“Where am I in my day?”**
 
-![Contextual Intelligence](figures/figure_17.png)
+![Contextual Intelligence](../docs/figures/figure_17.png)
 
 Example:
 
@@ -1830,7 +1830,7 @@ This project can become enormous, so Version 1 should prove a focused hypothesis
 
 > **Can the app successfully turn ordinary daily life into opportunities to practice the Sunnah and Prophetic character?**
 
-![MVP Scope](figures/figure_18.png)
+![MVP Scope](../docs/figures/figure_18.png)
 
 ## V1 Daily Context
 
