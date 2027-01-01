@@ -1,0 +1,87 @@
+name: CI
+
+# 04_TRD §7, 06_Plan 0.6. One job, stages in the doc's order, each stage its own step
+# so a failure names itself.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    name: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.21.0
+          cache: npm
+
+      - name: install
+        run: npm ci
+
+      - name: typecheck
+        run: npm run typecheck
+
+      - name: lint
+        run: npm run lint
+
+      - name: unit tests
+        run: npm run test:unit
+
+      - name: pipeline:validate
+        run: npm run content:validate
+
+      - name: pipeline:check
+        run: npm run content:check
+
+      - name: pipeline:golden-text
+        run: npm run content:golden-text
+
+      - name: pipeline:contrast
+        run: npm run content:contrast
+
+      - name: pipeline:bundle
+        run: npm run content:bundle
+
+      - name: bundle size report
+        if: always()
+        run: |
+          {
+            echo "## Bundle size report"
+            if [ -f content-bundle.json ]; then
+              echo "- content-bundle.json: $(wc -c < content-bundle.json) bytes, sha256 $(sha256sum content-bundle.json | cut -d' ' -f1)"
+            else
+              echo "- content-bundle.json: not produced (pipeline:bundle lands in 06_Plan Phase 2)"
+            fi
+            if [ -d apps/web/dist ]; then
+              find apps/web/dist -type f -exec ls -l {} + | awk '{print "- " $9 ": " $5 " bytes"}'
+            else
+              echo "- apps/web/dist: not built (06_Plan Phase 3/4)"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: integration test against pglite
+        run: npm run test:int
+
+      - name: client tests
+        run: npm run test:unit -- --dir apps/web
+
+      - name: build
+        run: npm run build
+
+      - name: size budgets
+        run: npm run content:audit
+
+      - name: npm audit (advisory)
+        continue-on-error: true
+        run: npm audit --omit=dev
