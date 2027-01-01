@@ -232,7 +232,7 @@ Estimated wall-clock: 3–5 days of the schema/pipeline owner's part-time hours,
 the only phase that can be completed with **zero religious content authored** —
 use placeholder fixtures so Phase 1 never blocks on D1–D4 (`01_PRD` §9).
 
-### 1.1 — Enum types
+### 1.1 — Enum types — done 2027-01-01
 
 ```text
 does      every enum in 05_Schema §A.1 exists in the database
@@ -1115,6 +1115,7 @@ date         task   state   who      verify output / notes
 2027-01-01   0.7    done    Buffy    17 links rewritten to ../docs/figures/ (all 17 targets exist); uniq -d empty; proposal/figures/ deleted; proposal §34 prose tree left as written (04_TRD §4 reconciliation note 1 rules)
 2027-01-01   0.8    blocked(owner creates the Supabase project and DB password; no Docker, no supabase CLI — 06_Plan 0.8)    Buffy    not started
 2027-01-01   0.6    doing   Buffy    run 53156781965 on b538d2f: install, typecheck, lint, unit tests = success; bundle size report step = success; pipeline:validate = failure (0.3 stub "no migrations yet"); later stages skipped → job red until 2.2, so 0.6 stays doing
+2027-01-01   1.1    done    Buffy    0000_enums.sql applied to the 0.4 cluster: psql select typname, enum_range(null::practice_level) from pg_type where typtype='e' → 9 rows (one per §A.1 type), practice_level = 8 §8 values in order; tests/integration/enums.test.ts on pglite → 2 passed (9 types, 8 values); npm run typecheck, lint exit 0; drizzle-orm 0.45.4 in packages/db, @electric-sql/pglite 0.5.13 at root (both already in 04_TRD §3.2)
 ```
 
 States: `todo` · `doing` · `done` · `blocked(<reason>)` · `skipped(NOT ALLOWED)`

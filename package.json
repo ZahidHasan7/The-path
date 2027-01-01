@@ -37,6 +37,7 @@
   "devDependencies": {
     "@babel/core": "8.1.9",
     "@babel/eslint-parser": "8.1.8",
+    "@electric-sql/pglite": "0.5.13",
     "@eslint/js": "10.0.1",
     "@types/node": "24.19.5",
     "eslint": "10.17.0",
