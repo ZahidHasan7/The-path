@@ -41,6 +41,24 @@ async function newVersion(
   return res.rows[0]!.id;
 }
 
+// A version can only be published after a final_signoff review_record exists
+// (C2, 0009_triggers.sql), so publish goes draft → review → update.
+async function publish(db: PGlite, itemId: string, versionNumber = 1): Promise<string> {
+  const versionId = await newVersion(db, itemId, { versionNumber });
+  await db.query(
+    `insert into review_record (version_id, stage, decision, reviewer)
+     values ($1, 'final_signoff', 'approved', 'FIXTURE-reviewer')`,
+    [versionId],
+  );
+  await db.query(
+    `update content_item_version
+     set status = 'published', reviewed_by = 'FIXTURE-reviewer', reviewed_at = '2027-01-01T00:00:00Z'
+     where id = $1`,
+    [versionId],
+  );
+  return versionId;
+}
+
 describe('05_Schema §A.5 items and versions', () => {
   let db: PGlite;
 
@@ -68,10 +86,21 @@ describe('05_Schema §A.5 items and versions', () => {
 
   it("rejects a second 'published' version for one item (C1)", async () => {
     const itemId = await newItem(db);
-    await newVersion(db, itemId, { versionNumber: 1, status: 'published' });
-    await expect(newVersion(db, itemId, { versionNumber: 2, status: 'published' })).rejects.toThrow(
-      /unique|duplicate/,
+    await publish(db, itemId, 1);
+    const version2 = await newVersion(db, itemId, { versionNumber: 2 });
+    await db.query(
+      `insert into review_record (version_id, stage, decision, reviewer)
+       values ($1, 'final_signoff', 'approved', 'FIXTURE-reviewer')`,
+      [version2],
     );
+    await expect(
+      db.query(
+        `update content_item_version
+         set status = 'published', reviewed_by = 'FIXTURE-reviewer', reviewed_at = '2027-01-01T00:00:00Z'
+         where id = $1`,
+        [version2],
+      ),
+    ).rejects.toThrow(/unique|duplicate/);
   });
 
   it("rejects is_generated = true with status 'published' (§6 invariant 3)", async () => {
@@ -113,13 +142,13 @@ describe('05_Schema §A.5 items and versions', () => {
     ).rejects.toThrow(/check constraint/);
   });
 
-  it('lets a published version be UPDATEd here (C3 lands in 1.9)', async () => {
+  it('rejects UPDATE of a published version (C3, landed in 1.9)', async () => {
     const itemId = await newItem(db);
-    const versionId = await newVersion(db, itemId, { versionNumber: 1, status: 'published' });
+    const versionId = await publish(db, itemId, 1);
     await expect(
       db.query(`update content_item_version set title = 'FIXTURE-title-2' where id = $1`, [
         versionId,
       ]),
-    ).resolves.toBeDefined();
+    ).rejects.toThrow(/immutable/);
   });
 });

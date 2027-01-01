@@ -360,7 +360,7 @@ done      §22.1's process has a place to live. `reviewer` stays free text until
           table to "prepare" for that.
 ```
 
-### 1.9 — Constraint triggers
+### 1.9 — Constraint triggers — done 2027-01-01
 
 ```text
 does      C2 and C4 as DEFERRABLE INITIALLY DEFERRED CONSTRAINT TRIGGERs, C3 as
@@ -1123,6 +1123,7 @@ date         task   state   who      verify output / notes
 2027-01-01   1.6    done    Buffy    0006_joins.sql on pglite: tests/integration/joins.test.ts → 7 tests passed (one link accepted in each join table; pg_index for each shows PK (version_id, axis_id); pg_indexes shows idx_is_situation / idx_itb_band / idx_it_trait / idx_ie_event; duplicate link and weight 0 / 11 rejected); 1.3 grep check narrowed to 0003_taxonomy.sql since 0006 legitimately references situation; npm run typecheck, lint exit 0
 2027-01-01   1.7    done    Buffy    0007_practice.sql on pglite: tests/integration/practice.test.ts → 9 tests passed (valid practice+step accepted; contextual with null/empty conditions rejected, with conditions accepted; 'fard' with null level_source_id rejected, historical_only accepted; product recommendation without derivation_note rejected; duplicate step order_index, duplicate practice order_index on a version, step order_index 0 and unknown effort rejected); npm run typecheck, lint exit 0
 2027-01-01   1.8    done    Buffy    0008_governance.sql + 0010_release.sql on pglite: tests/integration/governance.test.ts → 8 tests passed (review_record, errata_entry, release, release_errata accepted; duplicate (version, stage, reviewer) rejected; unknown reviewer_role rejected; errata with null note rejected; duplicate errata (slug, version, action) rejected; size_bytes 26214401 and 0 rejected, 26214400 accepted; unknown status and duplicate bundle_version rejected); npm run typecheck, lint exit 0
+2027-01-01   1.9    done    Buffy    0009_triggers.sql on pglite: tests/integration/triggers.test.ts → 6 tests passed (A.7.3 case 1 transaction version→link→practice→COMMIT succeeds; case 2 no link fails at COMMIT and the version row is gone; case 3 UPDATE and DELETE of a published version fail at the statement; case 4 publish without approved final_signoff fails at COMMIT, rejected signoff also fails; migration has 2 CONSTRAINT TRIGGERs and no plain trigger for them). DEVIATION: fn_block_mutation returned OLD for BEFORE UPDATE, which silently discards every draft UPDATE; now returns NEW for UPDATE and OLD for DELETE, recorded in 05_Schema A.7. All 11 migrations apply on the 0.4 cluster (26 tables, 3 triggers). tests/integration/items.test.ts updated for C2/C3; npm run typecheck, lint exit 0
 ```
 
 States: `todo` · `doing` · `done` · `blocked(<reason>)` · `skipped(NOT ALLOWED)`

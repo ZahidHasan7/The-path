@@ -567,7 +567,14 @@ BEGIN
     RAISE EXCEPTION 'content_item_version % is % and immutable; create a new version',
       OLD.id, OLD.status;
   END IF;
-  RETURN OLD;
+  -- BEFORE UPDATE must return NEW; returning OLD discards the change silently.
+  -- Deviation from the first draft of A.7, recorded by 06_Plan 1.9: the draft
+  -- returned OLD for both UPDATE and DELETE, so updating a non-published row
+  -- succeeded with zero effect.
+  IF TG_OP = 'DELETE' THEN
+    RETURN OLD;
+  END IF;
+  RETURN NEW;
 END $$;
 CREATE TRIGGER trg_block_mutation
   BEFORE UPDATE OR DELETE ON content_item_version

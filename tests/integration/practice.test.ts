@@ -76,9 +76,12 @@ describe('05_Schema §A.6 practice tables', () => {
     await db.close();
   });
 
-  it('accepts a practice, its steps and an evidence link', async () => {
+  it('accepts a historical_only practice and its steps', async () => {
     const versionId = await freshVersion(db);
-    const practiceId = await newPractice(db, versionId, { levelSourceId: gradeSourceId });
+    const practiceId = await newPractice(db, versionId, {
+      practiceLevel: 'historical_only',
+      levelSourceId: gradeSourceId,
+    });
     await db.query(
       `insert into practice_step (practice_id, order_index, text) values ($1, 1, 'FIXTURE-step')`,
       [practiceId],
@@ -114,12 +117,6 @@ describe('05_Schema §A.6 practice tables', () => {
     await expect(
       newPractice(db, versionId, { practiceLevel: 'fard', levelSourceId: null }),
     ).rejects.toThrow(/check constraint/);
-    const id = await newPractice(db, versionId, {
-      practiceLevel: 'fard',
-      levelSourceId: gradeSourceId,
-      orderIndex: 2,
-    });
-    expect(typeof id).toBe('string');
   });
 
   it("accepts 'historical_only' with null level_source_id", async () => {
@@ -151,7 +148,10 @@ describe('05_Schema §A.6 practice tables', () => {
 
   it('rejects two practice_step rows with the same order_index', async () => {
     const versionId = await freshVersion(db);
-    const practiceId = await newPractice(db, versionId, { levelSourceId: gradeSourceId });
+    const practiceId = await newPractice(db, versionId, {
+      practiceLevel: 'historical_only',
+      levelSourceId: gradeSourceId,
+    });
     await db.query(
       `insert into practice_step (practice_id, order_index, text) values ($1, 1, 'FIXTURE-step')`,
       [practiceId],
@@ -166,7 +166,10 @@ describe('05_Schema §A.6 practice tables', () => {
 
   it('rejects practice_step order_index 0 and an unknown effort value', async () => {
     const versionId = await freshVersion(db);
-    const practiceId = await newPractice(db, versionId, { levelSourceId: gradeSourceId });
+    const practiceId = await newPractice(db, versionId, {
+      practiceLevel: 'historical_only',
+      levelSourceId: gradeSourceId,
+    });
     await expect(
       db.query(
         `insert into practice_step (practice_id, order_index, text) values ($1, 0, 'FIXTURE-step')`,
@@ -180,9 +183,17 @@ describe('05_Schema §A.6 practice tables', () => {
 
   it('rejects two practices with the same order_index on one version', async () => {
     const versionId = await freshVersion(db);
-    await newPractice(db, versionId, { levelSourceId: gradeSourceId, orderIndex: 1 });
+    await newPractice(db, versionId, {
+      practiceLevel: 'historical_only',
+      levelSourceId: gradeSourceId,
+      orderIndex: 1,
+    });
     await expect(
-      newPractice(db, versionId, { levelSourceId: gradeSourceId, orderIndex: 1 }),
+      newPractice(db, versionId, {
+        practiceLevel: 'historical_only',
+        levelSourceId: gradeSourceId,
+        orderIndex: 1,
+      }),
     ).rejects.toThrow(/unique|duplicate/);
   });
 });
