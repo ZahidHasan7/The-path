@@ -62,7 +62,7 @@ and `export PATH="$HOME/postgresql/bin:$PATH"`, then assert exact versions. It
 **fails** rather than warning: a teammate on Node 20 will otherwise get a
 different `yaml`/`vite` resolution error three tasks later.
 
-### 0.2 — Workspaces root
+### 0.2 — Workspaces root — done 2027-01-01
 
 ```text
 does      npm workspaces resolves packages/schema, packages/db,
@@ -1108,6 +1108,7 @@ output matched.
 date         task   state   who      verify output / notes
 2026-10-31   —      plan    Zahid    context architecture 01–06 written; no code yet
 2027-01-01   0.1    done    Buffy    fresh env -i shell: bash scripts/check-env.sh → "node v24.21.0 ok / npm 11.19.0 ok / psql 15.7 ok", exit 0; :6543 DATABASE_URL refused, exit 1
+2027-01-01   0.2    done    Buffy    npm ci exit 0; npm run typecheck --workspaces --if-present → 5 workspaces, zero errors
 ```
 
 States: `todo` · `doing` · `done` · `blocked(<reason>)` · `skipped(NOT ALLOWED)`
