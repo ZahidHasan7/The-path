@@ -44,7 +44,7 @@ Nothing else is possible until the machine can build, and the machine has
 measured quirks (`04_TRD` §2) that will otherwise eat hours. Estimated wall-clock:
 half a day, one person.
 
-### 0.1 — Pin the toolchain
+### 0.1 — Pin the toolchain — done 2027-01-01
 
 ```text
 does      a fresh shell in this repo can run node, npm, tsc and psql
@@ -1107,6 +1107,7 @@ output matched.
 ```text
 date         task   state   who      verify output / notes
 2026-10-31   —      plan    Zahid    context architecture 01–06 written; no code yet
+2027-01-01   0.1    done    Buffy    fresh env -i shell: bash scripts/check-env.sh → "node v24.21.0 ok / npm 11.19.0 ok / psql 15.7 ok", exit 0; :6543 DATABASE_URL refused, exit 1
 ```
 
 States: `todo` · `doing` · `done` · `blocked(<reason>)` · `skipped(NOT ALLOWED)`

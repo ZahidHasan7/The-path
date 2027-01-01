@@ -1,0 +1,50 @@
+{
+  "name": "live-the-seerah",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "engines": {
+    "node": "24.21.0",
+    "npm": "11.19.0"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev:web",
+    "dev:server": "npm run dev --workspace apps/server",
+    "dev:web": "npm run dev --workspace apps/web",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "test": "npm run test:unit",
+    "test:unit": "vitest run --passWithNoTests",
+    "test:int": "vitest run --dir tests/integration --passWithNoTests",
+    "test:e2e": "vitest run --dir tests/e2e --passWithNoTests",
+    "content:validate": "tsx packages/pipeline/src/cli.ts validate",
+    "content:import": "tsx packages/pipeline/src/cli.ts import",
+    "content:check": "tsx packages/pipeline/src/cli.ts check",
+    "content:golden-text": "tsx packages/pipeline/src/cli.ts golden-text",
+    "content:contrast": "tsx packages/pipeline/src/cli.ts contrast",
+    "content:bundle": "tsx packages/pipeline/src/cli.ts bundle",
+    "content:audit": "tsx packages/pipeline/src/cli.ts audit",
+    "db:up": "bash scripts/dev-cluster.sh",
+    "db:down": "bash scripts/dev-cluster-down.sh",
+    "db:seed": "tsx packages/pipeline/src/cli.ts seed"
+  },
+  "devDependencies": {
+    "@babel/core": "8.1.9",
+    "@babel/eslint-parser": "8.1.8",
+    "@babel/preset-typescript": "8.1.8",
+    "@eslint/js": "10.0.1",
+    "@types/node": "24.19.5",
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
+    "prettier": "3.9.10",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
+    "vitest": "5.0.5"
+  }
+}
