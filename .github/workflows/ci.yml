@@ -1,7 +1,8 @@
 name: CI
 
-# 04_TRD §7, 06_Plan 0.6. One job, stages in the doc's order, each stage its own step
-# so a failure names itself.
+# 04_TRD §7, 06_Plan 0.6. One job, pipeline stages in the doc's order, each its own
+# step so a failure names itself. The pglite tests run before the pipeline stages so
+# they still run while pipeline:validate fails at the 0.3 stub (until task 2.2).
 on:
   push:
   pull_request:
@@ -38,6 +39,9 @@ jobs:
       - name: unit tests
         run: npm run test:unit
 
+      - name: integration test against pglite
+        run: npm run test:int
+
       - name: pipeline:validate
         run: npm run content:validate
 
@@ -69,9 +73,6 @@ jobs:
               echo "- apps/web/dist: not built (06_Plan Phase 3/4)"
             fi
           } >> "$GITHUB_STEP_SUMMARY"
-
-      - name: integration test against pglite
-        run: npm run test:int
 
       - name: client tests
         run: npm run test:unit -- --dir apps/web
