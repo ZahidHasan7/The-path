@@ -381,7 +381,7 @@ done      05_Schema's first-bug trap is provably avoided. Do not add
           `SET CONSTRAINTS ALL IMMEDIATE` anywhere to make a test pass.
 ```
 
-### 1.10 — Fixture content (not real corpus)
+### 1.10 — Fixture content (not real corpus) — done 2027-01-01
 
 ```text
 does      deterministic, obviously-fake fixtures covering every table, so Phases
@@ -1125,6 +1125,7 @@ date         task   state   who      verify output / notes
 2027-01-01   1.8    done    Buffy    0008_governance.sql + 0010_release.sql on pglite: tests/integration/governance.test.ts → 8 tests passed (review_record, errata_entry, release, release_errata accepted; duplicate (version, stage, reviewer) rejected; unknown reviewer_role rejected; errata with null note rejected; duplicate errata (slug, version, action) rejected; size_bytes 26214401 and 0 rejected, 26214400 accepted; unknown status and duplicate bundle_version rejected); npm run typecheck, lint exit 0
 2027-01-01   1.9    done    Buffy    0009_triggers.sql on pglite: tests/integration/triggers.test.ts → 6 tests passed (A.7.3 case 1 transaction version→link→practice→COMMIT succeeds; case 2 no link fails at COMMIT and the version row is gone; case 3 UPDATE and DELETE of a published version fail at the statement; case 4 publish without approved final_signoff fails at COMMIT, rejected signoff also fails; migration has 2 CONSTRAINT TRIGGERs and no plain trigger for them). DEVIATION: fn_block_mutation returned OLD for BEFORE UPDATE, which silently discards every draft UPDATE; now returns NEW for UPDATE and OLD for DELETE, recorded in 05_Schema A.7. All 11 migrations apply on the 0.4 cluster (26 tables, 3 triggers). tests/integration/items.test.ts updated for C2/C3; npm run typecheck, lint exit 0
 2027-01-01   0.6    doing   Buffy    ci.yml: integration test against pglite moved above the pipeline stages, so the Phase 1 migration tests run while pipeline:validate still fails at the 0.3 stub; pipeline stages keep the 04_TRD §7 order
+2027-01-01   1.10   done    Buffy    packages/db/test/fixtures/{licence,taxonomy,items,practices}.ts + index.ts + tests/integration/fixtures.test.ts; npm run test:int → 10 files, 69 tests passed (10 files) including 2 new fixture tests: 46 content_item_versions queryable, every Part A table non-empty; packages/db typecheck exit 0; lint exit 0
 ```
 
 States: `todo` · `doing` · `done` · `blocked(<reason>)` · `skipped(NOT ALLOWED)`
