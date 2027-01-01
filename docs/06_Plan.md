@@ -345,7 +345,7 @@ verify    migrations test: practice_level 'contextual' with null conditions →
 done      the theological load-bearing field is machine-enforced
 ```
 
-### 1.8 — Governance tables
+### 1.8 — Governance tables — done 2027-01-01
 
 ```text
 does      review_record, errata_entry, release, release_errata
@@ -1122,6 +1122,7 @@ date         task   state   who      verify output / notes
 2027-01-01   1.5    done    Buffy    0005_evidence.sql on pglite: tests/integration/evidence.test.ts → 8 tests passed (valid narration and quran links accepted; narration_id + quran_reference_id rejected; kind narration with null narration_id rejected; kind quran with null quran_reference_id rejected; l2 link with null grade_source_id rejected; l6_product without grade accepted; null quote_snapshot rejected; same source twice on one version rejected); npm run typecheck, lint exit 0
 2027-01-01   1.6    done    Buffy    0006_joins.sql on pglite: tests/integration/joins.test.ts → 7 tests passed (one link accepted in each join table; pg_index for each shows PK (version_id, axis_id); pg_indexes shows idx_is_situation / idx_itb_band / idx_it_trait / idx_ie_event; duplicate link and weight 0 / 11 rejected); 1.3 grep check narrowed to 0003_taxonomy.sql since 0006 legitimately references situation; npm run typecheck, lint exit 0
 2027-01-01   1.7    done    Buffy    0007_practice.sql on pglite: tests/integration/practice.test.ts → 9 tests passed (valid practice+step accepted; contextual with null/empty conditions rejected, with conditions accepted; 'fard' with null level_source_id rejected, historical_only accepted; product recommendation without derivation_note rejected; duplicate step order_index, duplicate practice order_index on a version, step order_index 0 and unknown effort rejected); npm run typecheck, lint exit 0
+2027-01-01   1.8    done    Buffy    0008_governance.sql + 0010_release.sql on pglite: tests/integration/governance.test.ts → 8 tests passed (review_record, errata_entry, release, release_errata accepted; duplicate (version, stage, reviewer) rejected; unknown reviewer_role rejected; errata with null note rejected; duplicate errata (slug, version, action) rejected; size_bytes 26214401 and 0 rejected, 26214400 accepted; unknown status and duplicate bundle_version rejected); npm run typecheck, lint exit 0
 ```
 
 States: `todo` · `doing` · `done` · `blocked(<reason>)` · `skipped(NOT ALLOWED)`
