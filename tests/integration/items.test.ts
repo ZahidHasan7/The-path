@@ -1,45 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { PGlite } from '@electric-sql/pglite';
-import { migratedDb } from './helpers';
+import { migratedDb, newItem, newVersion, uniq } from './helpers';
 
 // 06_Plan 1.4 — 05_Schema §A.5 and C1, proven by inserts on pglite.
 // All text is FIXTURE- placeholder; no real religious content.
-
-let seq = 0;
-
-async function newItem(db: PGlite): Promise<string> {
-  const res = await db.query<{ id: string }>(
-    `insert into content_item (slug, kind) values ($1, 'situation_response') returning id`,
-    [`FIXTURE-item-${++seq}`],
-  );
-  return res.rows[0]!.id;
-}
-
-async function newVersion(
-  db: PGlite,
-  itemId: string,
-  opts: {
-    versionNumber?: number;
-    status?: string;
-    isGenerated?: boolean;
-    reviewedBy?: string | null;
-    reviewedAt?: string | null;
-  } = {},
-): Promise<string> {
-  const status = opts.status ?? 'draft';
-  const reviewedBy = opts.reviewedBy === undefined ? 'FIXTURE-reviewer' : opts.reviewedBy;
-  const reviewedAt = opts.reviewedAt === undefined ? '2027-01-01T00:00:00Z' : opts.reviewedAt;
-  const res = await db.query<{ id: string }>(
-    `insert into content_item_version
-       (content_item_id, version_number, status, title, know_md, understand_md, live_md,
-        is_generated, source_yaml_path, content_hash, reviewed_by, reviewed_at)
-     values ($1, $2, $3, 'FIXTURE-title', 'FIXTURE-know', 'FIXTURE-understand', 'FIXTURE-live',
-             $4, 'content/items/FIXTURE.yaml', 'FIXTURE-hash', $5, $6)
-     returning id`,
-    [itemId, opts.versionNumber ?? 1, status, opts.isGenerated ?? false, reviewedBy, reviewedAt],
-  );
-  return res.rows[0]!.id;
-}
 
 // A version can only be published after a final_signoff review_record exists
 // (C2, 0009_triggers.sql), so publish goes draft → review → update.
@@ -137,7 +101,7 @@ describe('05_Schema §A.5 items and versions', () => {
   it('rejects an unknown content_item.kind', async () => {
     await expect(
       db.query(`insert into content_item (slug, kind) values ($1, 'FIXTURE-kind')`, [
-        `FIXTURE-item-${++seq}`,
+        uniq('FIXTURE-item'),
       ]),
     ).rejects.toThrow(/check constraint/);
   });

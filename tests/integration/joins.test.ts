@@ -1,11 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { PGlite } from '@electric-sql/pglite';
-import { migratedDb } from './helpers';
+import { freshVersion, migratedDb, uniq } from './helpers';
 
 // 06_Plan 1.6 — 05_Schema §A.6 join tables: composite PK and reverse index on
 // every one. All text is FIXTURE- placeholder; no real religious content.
 
-let seq = 0;
+let order = 0;
 
 interface Axes {
   versionId: string;
@@ -15,26 +15,10 @@ interface Axes {
   eventId: string;
 }
 
-async function newVersion(db: PGlite): Promise<string> {
-  const item = await db.query<{ id: string }>(
-    `insert into content_item (slug, kind) values ($1, 'situation_response') returning id`,
-    [`FIXTURE-item-${++seq}`],
-  );
-  const version = await db.query<{ id: string }>(
-    `insert into content_item_version
-       (content_item_id, version_number, title, know_md, understand_md, live_md, source_yaml_path, content_hash)
-     values ($1, 1, 'FIXTURE-title', 'FIXTURE-know', 'FIXTURE-understand', 'FIXTURE-live',
-             'content/items/FIXTURE.yaml', 'FIXTURE-hash')
-     returning id`,
-    [item.rows[0]!.id],
-  );
-  return version.rows[0]!.id;
-}
-
 async function newAxes(db: PGlite): Promise<Axes> {
   const period = await db.query<{ id: string }>(
     `insert into period (code, name, order_index) values ($1, 'FIXTURE-period', $2) returning id`,
-    [`FIXTURE-p-${++seq}`, seq],
+    [uniq('FIXTURE-p'), ++order],
   );
   const band = await db.query<{ id: string }>(
     `insert into time_band (position, label, starts_at, ends_at, priority)
@@ -43,19 +27,19 @@ async function newAxes(db: PGlite): Promise<Axes> {
   );
   const sit = await db.query<{ id: string }>(
     `insert into situation (code, label, family) values ($1, 'FIXTURE-situation', 'FIXTURE-family') returning id`,
-    [`FIXTURE-sit-${++seq}`],
+    [uniq('FIXTURE-sit')],
   );
   const trait = await db.query<{ id: string }>(
     `insert into character_trait (code, label) values ($1, 'FIXTURE-trait') returning id`,
-    [`FIXTURE-trait-${++seq}`],
+    [uniq('FIXTURE-trait')],
   );
   const ev = await db.query<{ id: string }>(
     `insert into event (slug, title, period_id, order_index, date_confidence)
      values ($1, 'FIXTURE-event', $2, $3, 'unknown') returning id`,
-    [`FIXTURE-ev-${++seq}`, period.rows[0]!.id, ++seq],
+    [uniq('FIXTURE-ev'), period.rows[0]!.id, ++order],
   );
   return {
-    versionId: await newVersion(db),
+    versionId: (await freshVersion(db)).versionId,
     situationId: sit.rows[0]!.id,
     timeBandId: band.rows[0]!.id,
     characterTraitId: trait.rows[0]!.id,
@@ -64,30 +48,10 @@ async function newAxes(db: PGlite): Promise<Axes> {
 }
 
 const expected = [
-  {
-    table: 'item_situation',
-    pk: ['version_id', 'situation_id'],
-    index: 'idx_is_situation',
-    weightCol: 'situation_id',
-  },
-  {
-    table: 'item_time_band',
-    pk: ['version_id', 'time_band_id'],
-    index: 'idx_itb_band',
-    weightCol: 'time_band_id',
-  },
-  {
-    table: 'item_trait',
-    pk: ['version_id', 'character_trait_id'],
-    index: 'idx_it_trait',
-    weightCol: 'character_trait_id',
-  },
-  {
-    table: 'item_event',
-    pk: ['version_id', 'event_id'],
-    index: 'idx_ie_event',
-    weightCol: 'event_id',
-  },
+  { table: 'item_situation', pk: ['version_id', 'situation_id'], index: 'idx_is_situation' },
+  { table: 'item_time_band', pk: ['version_id', 'time_band_id'], index: 'idx_itb_band' },
+  { table: 'item_trait', pk: ['version_id', 'character_trait_id'], index: 'idx_it_trait' },
+  { table: 'item_event', pk: ['version_id', 'event_id'], index: 'idx_ie_event' },
 ];
 
 describe('05_Schema §A.6 join tables', () => {

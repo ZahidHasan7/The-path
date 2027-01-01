@@ -3,13 +3,10 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { PGlite } from '@electric-sql/pglite';
-import { migratedDb } from './helpers';
+import { migratedDb, uniq } from './helpers';
 
 // 06_Plan 1.3 — 05_Schema §A.4 constraints, proven by rejected inserts.
 // All text is FIXTURE- placeholder; no real religious content.
-
-let seq = 0;
-const uniq = (prefix: string) => `${prefix}-${++seq}`;
 
 const migrationsDir = fileURLToPath(new URL('../../packages/db/migrations', import.meta.url));
 

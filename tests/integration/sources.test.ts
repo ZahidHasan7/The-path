@@ -1,69 +1,16 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { PGlite } from '@electric-sql/pglite';
-import { migratedDb } from './helpers';
+import {
+  migratedDb,
+  newCollection,
+  newGradeSource,
+  newLicence,
+  newNarration,
+  uniq,
+} from './helpers';
 
 // 06_Plan 1.2 — every CHECK of 05_Schema §A.2 and §A.3 is proven by a rejected insert.
 // All text is FIXTURE- placeholder; no real religious content.
-
-let seq = 0;
-const uniq = (prefix: string) => `${prefix}-${++seq}`;
-
-async function newLicence(db: PGlite): Promise<string> {
-  const res = await db.query<{ id: string }>(
-    `insert into licence (code, source_work, holder, licence_status, redistribution_allowed)
-     values ($1, 'FIXTURE-work', 'FIXTURE-holder', 'unverified', false) returning id`,
-    [uniq('FIXTURE-lic')],
-  );
-  return res.rows[0]!.id;
-}
-
-async function newGradeSource(db: PGlite): Promise<string> {
-  const res = await db.query<{ id: string }>(
-    `insert into grade_source (code, name, work) values ($1, 'FIXTURE-name', 'FIXTURE-work') returning id`,
-    [uniq('FIXTURE-gs')],
-  );
-  return res.rows[0]!.id;
-}
-
-async function newCollection(db: PGlite, licenceId: string): Promise<string> {
-  const res = await db.query<{ id: string }>(
-    `insert into hadith_collection (code, name, author, numbering_edition, licence_id, level_ceiling)
-     values ($1, 'FIXTURE-collection', 'FIXTURE-author', 'FIXTURE-edition', $2, 'l3_graded_hadith')
-     returning id`,
-    [uniq('FIXTURE-coll'), licenceId],
-  );
-  return res.rows[0]!.id;
-}
-
-async function newNarration(
-  db: PGlite,
-  collectionId: string,
-  gradeSourceId: string | null,
-  opts: {
-    bookNumber?: number | null;
-    hadithNumber?: number;
-    scholarsDiffer?: boolean;
-    gradeNotes?: string | null;
-  } = {},
-): Promise<string> {
-  const res = await db.query<{ id: string }>(
-    `insert into narration
-       (slug, collection_id, book_number, hadith_number, text_ara, text_eng, grade,
-        grade_source_id, grade_notes, scholars_differ)
-     values ($1, $2, $3, $4, 'FIXTURE-ara', 'FIXTURE-eng', 'FIXTURE-grade', $5, $6, $7)
-     returning id`,
-    [
-      uniq('FIXTURE-narr'),
-      collectionId,
-      opts.bookNumber ?? null,
-      opts.hadithNumber ?? ++seq,
-      gradeSourceId,
-      opts.gradeNotes ?? null,
-      opts.scholarsDiffer ?? false,
-    ],
-  );
-  return res.rows[0]!.id;
-}
 
 describe('05_Schema §A.2 licence and §A.3 sources', () => {
   let db: PGlite;
@@ -167,7 +114,7 @@ describe('05_Schema §A.2 licence and §A.3 sources', () => {
     const licenceId = await newLicence(db);
     const collectionId = await newCollection(db, licenceId);
     const gradeSourceId = await newGradeSource(db);
-    const hadithNumber = ++seq;
+    const hadithNumber = 9001;
     await newNarration(db, collectionId, gradeSourceId, { bookNumber: null, hadithNumber });
     await expect(
       newNarration(db, collectionId, gradeSourceId, { bookNumber: null, hadithNumber }),
