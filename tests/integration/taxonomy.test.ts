@@ -120,12 +120,16 @@ describe('05_Schema §A.4 taxonomy', () => {
     ).rejects.toThrow(/unique|duplicate/);
   });
 
-  it('has no parent_id column and no FK to situation in any migration', async () => {
+  it('has no parent_id column and no FK on situation.family in any migration', async () => {
     const files = (await readdir(migrationsDir)).filter((f) => f.endsWith('.sql'));
     const all = (
       await Promise.all(files.map((f) => readFile(join(migrationsDir, f), 'utf8')))
     ).join('\n');
+    // A.4: family is grouping only, never a FK tree. Nothing references situation
+    // from the taxonomy migration itself, and no FK targets family anywhere.
+    const taxonomyOnly = await readFile(join(migrationsDir, '0003_taxonomy.sql'), 'utf8');
     expect(all).not.toMatch(/parent_id/);
-    expect(all).not.toMatch(/REFERENCES\s+situation\b/i);
+    expect(all).not.toMatch(/REFERENCES\s+situation\s*\(\s*family/);
+    expect(taxonomyOnly).not.toMatch(/REFERENCES\s+situation\b/i);
   });
 });

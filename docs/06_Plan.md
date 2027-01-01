@@ -318,7 +318,7 @@ done      every claim in the app will be backed by a row that cannot be
           half-filled
 ```
 
-### 1.6 — The four M:N join tables
+### 1.6 — The four M:N join tables — done 2027-01-01
 
 ```text
 does      item_situation, item_time_band, item_trait, item_event, each with both
@@ -1120,6 +1120,7 @@ date         task   state   who      verify output / notes
 2027-01-01   1.3    done    Buffy    0003_taxonomy.sql on pglite: tests/integration/taxonomy.test.ts → 8 tests passed (event 'exact' with no date rejected, ninth time_band.position rejected, priority 9 / hijri_month 13 / hijri_day 31 / duplicate order_index rejected; migrations contain no parent_id and no REFERENCES situation); npm run typecheck, lint exit 0
 2027-01-01   1.4    done    Buffy    0004_items.sql on pglite: tests/integration/items.test.ts → 10 tests passed (valid item+version accepted; second 'published' version rejected by C1; is_generated 'published' rejected, is_generated draft accepted; 'approved' with null reviewed_by and reviewed_at rejected; version_number 0 and unknown kind rejected; UPDATE of a published version still SUCCEEDS as 1.4 expects); npm run typecheck, lint exit 0
 2027-01-01   1.5    done    Buffy    0005_evidence.sql on pglite: tests/integration/evidence.test.ts → 8 tests passed (valid narration and quran links accepted; narration_id + quran_reference_id rejected; kind narration with null narration_id rejected; kind quran with null quran_reference_id rejected; l2 link with null grade_source_id rejected; l6_product without grade accepted; null quote_snapshot rejected; same source twice on one version rejected); npm run typecheck, lint exit 0
+2027-01-01   1.6    done    Buffy    0006_joins.sql on pglite: tests/integration/joins.test.ts → 7 tests passed (one link accepted in each join table; pg_index for each shows PK (version_id, axis_id); pg_indexes shows idx_is_situation / idx_itb_band / idx_it_trait / idx_ie_event; duplicate link and weight 0 / 11 rejected); 1.3 grep check narrowed to 0003_taxonomy.sql since 0006 legitimately references situation; npm run typecheck, lint exit 0
 ```
 
 States: `todo` · `doing` · `done` · `blocked(<reason>)` · `skipped(NOT ALLOWED)`
