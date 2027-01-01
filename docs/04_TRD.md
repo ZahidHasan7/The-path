@@ -196,6 +196,12 @@ editing this document.
 | `@testing-library/jest-dom` | `7.0.1` | the a11y/relation matchers used by `03_UI_Spec.md` §9's checks |
 | `@testing-library/user-event` | `14.6.8` | interactions |
 | `prettier` | `3.9.10` | formatting; no per-file style debates |
+| `eslint` | `10.17.0` | the four project rules of `06_Plan` 0.5 (flat config) |
+| `@eslint/js` | `10.0.1` | recommended baseline rules for `eslint` 10 |
+| `@babel/eslint-parser` | `8.1.8` | parses `.ts`/`.tsx` for ESLint without loading the TypeScript compiler API; `typescript-eslint` 8.79.0 refuses TypeScript 7.0 (`typescript <6.1.0` peer) and this project's `tsc` is 7.0.2 |
+| `@babel/core` | `8.1.9` | required peer of `@babel/eslint-parser` |
+| `globals` | `17.15.1` | browser / node global sets for the ESLint file blocks |
+| `@types/node` | `24.19.5` | type definitions for server, pipeline and scripts (Node 24) |
 
 ### 3.5 TypeScript compiler settings (locked)
 

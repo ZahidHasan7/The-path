@@ -112,7 +112,7 @@ done      05_Schema Part D's five lines are scripted. Prints credentials; writes
           legal. Supabase is the deploy target, never the test bed.
 ```
 
-### 0.5 — ESLint + Prettier with the project's own rules
+### 0.5 — ESLint + Prettier with the project's own rules — done 2027-01-01
 
 ```text
 does      lint fails on the four things that matter here, not on style
@@ -1111,6 +1111,7 @@ date         task   state   who      verify output / notes
 2027-01-01   0.2    done    Buffy    npm ci exit 0; npm run typecheck --workspaces --if-present → 5 workspaces, zero errors
 2027-01-01   0.3    done    Buffy    npm run lists all 20 scripts; every content:* and db:seed → exit 1 "no migrations yet" (cli stub), no "script not found"
 2027-01-01   0.4    done    Buffy    bash scripts/dev-cluster.sh → export DATABASE_URL=…:55432/seerah_authoring; psql "$DATABASE_URL" -c "select 1" → 1 row; dev-cluster-down.sh → /tmp/lseerah-db removed
+2027-01-01   0.5    done    Buffy    temp probes (deleted after): fetch in screens, process.env in web, indexedDB in components, dangerouslySetInnerHTML → 4 errors, one per rule; npm run lint clean exit 0; eslint deps added to 04_TRD §3.4
 ```
 
 States: `todo` · `doing` · `done` · `blocked(<reason>)` · `skipped(NOT ALLOWED)`
