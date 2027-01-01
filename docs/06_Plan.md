@@ -80,7 +80,7 @@ done      the five units exist and each typechecks empty
 `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`. Every unit extends
 it and may not turn anything off.
 
-### 0.3 — Runner scripts
+### 0.3 — Runner scripts — done 2027-01-01
 
 ```text
 does      one command per pipeline stage, with no stage missing
@@ -1109,6 +1109,7 @@ date         task   state   who      verify output / notes
 2026-10-31   —      plan    Zahid    context architecture 01–06 written; no code yet
 2027-01-01   0.1    done    Buffy    fresh env -i shell: bash scripts/check-env.sh → "node v24.21.0 ok / npm 11.19.0 ok / psql 15.7 ok", exit 0; :6543 DATABASE_URL refused, exit 1
 2027-01-01   0.2    done    Buffy    npm ci exit 0; npm run typecheck --workspaces --if-present → 5 workspaces, zero errors
+2027-01-01   0.3    done    Buffy    npm run lists all 20 scripts; every content:* and db:seed → exit 1 "no migrations yet" (cli stub), no "script not found"
 ```
 
 States: `todo` · `doing` · `done` · `blocked(<reason>)` · `skipped(NOT ALLOWED)`
