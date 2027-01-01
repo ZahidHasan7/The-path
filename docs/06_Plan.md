@@ -1114,7 +1114,7 @@ date         task   state   who      verify output / notes
 2027-01-01   0.5    done    Buffy    temp probes (deleted after): fetch in screens, process.env in web, indexedDB in components, dangerouslySetInnerHTML → 4 errors, one per rule; npm run lint clean exit 0; eslint deps added to 04_TRD §3.4
 2027-01-01   0.7    done    Buffy    17 links rewritten to ../docs/figures/ (all 17 targets exist); uniq -d empty; proposal/figures/ deleted; proposal §34 prose tree left as written (04_TRD §4 reconciliation note 1 rules)
 2027-01-01   0.8    blocked(owner creates the Supabase project and DB password; no Docker, no supabase CLI — 06_Plan 0.8)    Buffy    not started
-2027-01-01   0.6    doing   Buffy    .github/workflows/ci.yml written with every 04_TRD §7 stage; pushed. Stages before the pipeline (install, typecheck, lint, unit tests) pass; pipeline:validate stops at the 0.3 stub "no migrations yet" until 2.2 — job is red until then, so 0.6 stays doing
+2027-01-01   0.6    doing   Buffy    run 53156781965 on b538d2f: install, typecheck, lint, unit tests = success; bundle size report step = success; pipeline:validate = failure (0.3 stub "no migrations yet"); later stages skipped → job red until 2.2, so 0.6 stays doing
 ```
 
 States: `todo` · `doing` · `done` · `blocked(<reason>)` · `skipped(NOT ALLOWED)`
