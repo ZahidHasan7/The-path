@@ -282,7 +282,7 @@ done      the axes of §3 exist. There is no parent_id column anywhere — grep 
           migrations for `parent_id` and assert zero hits (05_Schema A.4).
 ```
 
-### 1.4 — content_item and content_item_version
+### 1.4 — content_item and content_item_version — done 2027-01-01
 
 ```text
 does      the identity/version split of 05_Schema A.5, including the two
@@ -1118,6 +1118,7 @@ date         task   state   who      verify output / notes
 2027-01-01   1.1    done    Buffy    0000_enums.sql applied to the 0.4 cluster: psql select typname, enum_range(null::practice_level) from pg_type where typtype='e' → 9 rows (one per §A.1 type), practice_level = 8 §8 values in order; tests/integration/enums.test.ts on pglite → 2 passed (9 types, 8 values); npm run typecheck, lint exit 0; drizzle-orm 0.45.4 in packages/db, @electric-sql/pglite 0.5.13 at root (both already in 04_TRD §3.2)
 2027-01-01   1.2    done    Buffy    0001_licence.sql + 0002_sources.sql on pglite: tests/integration/sources.test.ts → 9 tests passed (valid rows accepted; no grade_source_id, scholars_differ without notes, cleared licence with null holder, redistribution on unverified, level_ceiling outside l2/l3, duplicate collection+book+number incl. null book_number, surah 115 / ayah 0 all rejected); npm run typecheck, lint exit 0
 2027-01-01   1.3    done    Buffy    0003_taxonomy.sql on pglite: tests/integration/taxonomy.test.ts → 8 tests passed (event 'exact' with no date rejected, ninth time_band.position rejected, priority 9 / hijri_month 13 / hijri_day 31 / duplicate order_index rejected; migrations contain no parent_id and no REFERENCES situation); npm run typecheck, lint exit 0
+2027-01-01   1.4    done    Buffy    0004_items.sql on pglite: tests/integration/items.test.ts → 10 tests passed (valid item+version accepted; second 'published' version rejected by C1; is_generated 'published' rejected, is_generated draft accepted; 'approved' with null reviewed_by and reviewed_at rejected; version_number 0 and unknown kind rejected; UPDATE of a published version still SUCCEEDS as 1.4 expects); npm run typecheck, lint exit 0
 ```
 
 States: `todo` · `doing` · `done` · `blocked(<reason>)` · `skipped(NOT ALLOWED)`
