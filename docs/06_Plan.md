@@ -397,7 +397,7 @@ done      the build is unblocked without anyone inventing a single hadith.
           land. Never write religious text to make a test pass.
 ```
 
-### 1.11 — zod schemas mirroring the DDL
+### 1.11 — zod schemas mirroring the DDL — done 2027-01-02
 
 ```text
 does      packages/schema exports one zod schema per 05_Schema entity and per
@@ -1126,6 +1126,7 @@ date         task   state   who      verify output / notes
 2027-01-01   1.9    done    Buffy    0009_triggers.sql on pglite: tests/integration/triggers.test.ts → 6 tests passed (A.7.3 case 1 transaction version→link→practice→COMMIT succeeds; case 2 no link fails at COMMIT and the version row is gone; case 3 UPDATE and DELETE of a published version fail at the statement; case 4 publish without approved final_signoff fails at COMMIT, rejected signoff also fails; migration has 2 CONSTRAINT TRIGGERs and no plain trigger for them). DEVIATION: fn_block_mutation returned OLD for BEFORE UPDATE, which silently discards every draft UPDATE; now returns NEW for UPDATE and OLD for DELETE, recorded in 05_Schema A.7. All 11 migrations apply on the 0.4 cluster (26 tables, 3 triggers). tests/integration/items.test.ts updated for C2/C3; npm run typecheck, lint exit 0
 2027-01-01   0.6    doing   Buffy    ci.yml: integration test against pglite moved above the pipeline stages, so the Phase 1 migration tests run while pipeline:validate still fails at the 0.3 stub; pipeline stages keep the 04_TRD §7 order
 2027-01-01   1.10   done    Buffy    packages/db/test/fixtures/{licence,taxonomy,items,practices}.ts + index.ts + tests/integration/fixtures.test.ts; npm run test:int → 10 files, 69 tests passed (10 files) including 2 new fixture tests: 46 content_item_versions queryable, every Part A table non-empty; packages/db typecheck exit 0; lint exit 0
+2027-01-02   1.11   done    Buffy    packages/schema/src/{taxonomy,evidence,content,context,bundle}.ts + index.ts; zod 4.6.7 added to @seerah/schema (04_TRD §3.2) with exports . → src/index.ts; tests/unit/schema.test.ts → 67 tests passed: every schema accepts its valid fixture and rejects an unknown key, plus missing grade_source, practice_level 'sunnah' and the DDL refinements; @seerah/schema typecheck exit 0; lint exit 0
 ```
 
 States: `todo` · `doing` · `done` · `blocked(<reason>)` · `skipped(NOT ALLOWED)`
